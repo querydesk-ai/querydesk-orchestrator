@@ -46,6 +46,21 @@ The two rows marked v3 are hand-measured and come from
   ([docs/embedding-trial.md](docs/embedding-trial.md)). For this product, routing quality comes
   first.
 
+**The 96% is in-sample.** The 94-message set was written by the people who tuned the rules. On
+blind messages written by an LLM that never saw the KB or the rules, the rule engine scores 61%:
+it calls almost every polite or long question an action and opens an SR for it. A second
+decision engine, **rune** (Fireworks' System One router), scores **95%** on a held-out set of 123
+such messages, with 0% of actions answered with an article and the same end-to-end latency
+(3.6 s vs 3.7 s p50). It is on trial: `decision_engine` stays `rules` until the team decides
+([docs/eval-independent.md](docs/eval-independent.md)).
+
+| Held-out set (123 blind messages) | rules (default) | rune (trial) |
+| --- | --- | --- |
+| Routing accuracy | 61% | **95%** |
+| … informational / status / out of scope | 0% / 53% / 68% | 93% / 100% / 96% |
+| Action requests answered with an article | 2% | **0%** |
+| Message → decision, p50 / p95 | 3.7 / 4.6 s | 3.6 / 4.9 s |
+
 **Without Redis, a complete request goes to the desk.** The confirm step keeps the pending SR in
 Redis. If it can't be saved, the bot doesn't ask for a "yes" it couldn't act on. An SR is never
 raised unconfirmed, so the request escalates instead: it's recorded in `sr_requests` with its
@@ -105,6 +120,11 @@ for prod?" into a standalone question before searching. It is off by default
 
 WhatsApp messages take the same path: the worker runs the same `handle_message()` as `/chat`,
 under a `wa-` id derived from the number. The number itself never leaves `whatsapp_users`.
+
+The decision layer is an engine behind an interface (`decision_engine`). `rules` is the default.
+`rune` asks Fireworks' rune router for the intent and category in one call. The call starts
+before embedding, so it runs alongside search, and the dense retrieval score still decides whether
+to answer. If rune fails, that message is decided by the rules.
 
 Design details and the invariants that are easy to break are in [CLAUDE.md](CLAUDE.md). The
 reasoning behind each change is in the [eval reports](docs/) and the day plans.
@@ -250,7 +270,9 @@ page runs the same pipeline and is not affected.
 - **v1.0:** deploy ([docs/task.md](docs/task.md), Day 10). The orchestrator-only AWS box with
   Caddy and DuckDNS is built and documented ([docs/aws-deploy.md](docs/aws-deploy.md)) but is
   currently torn down. Putting it behind the ticketing team's Nginx instead is still open.
-  `v0.9.0` is the pre-deploy baseline.
+  `v0.9.0` is the pre-deploy baseline; `v0.10.0` adds the independent eval and the rune trial.
+- **Before switching to rune:** review both independent sets' labels, re-run on real
+  `decision_logs` messages, and decide what a Fireworks outage should do.
 - **After v1:** a universal ticketing connector, so QueryDesk can front ServiceNow or Jira Service
   Management through one engine plus a YAML spec per platform
   ([docs/plan-connectors.md](docs/plan-connectors.md)).
@@ -287,6 +309,17 @@ uv run scripts/eval_report.py               # docs/eval-report-latest.md + thres
 uv run scripts/eval_report.py --out docs/eval-report-vN.md --title "Eval report vN"
 ```
 
+The 94-message set is in-sample (see [Results](#results)). Two independent sets test the
+decision layer on messages its authors never saw. A blind LLM writes them and the labels are
+checked by hand against the KB. `eval/independent/` (122 rows) is now a dev set.
+`eval/independent-v2/` (123 rows) is held out: don't tune on it.
+
+```bash
+uv run scripts/eval_generate.py --out eval/independent-v2 --id-prefix ind2 --style-offset 5
+uv run scripts/eval_run.py --set eval/independent-v2/eval_set.jsonl --engine rune
+uv run scripts/eval_compare.py A.jsonl B.jsonl --out docs/x.md   # paired, with a sign test
+```
+
 The report proposes thresholds but never edits config. Change them deliberately, and record the
 decision in the published report.
 
@@ -315,7 +348,7 @@ src/querydesk/
     llm/jev.py                  # Jev via JevStation (offline comparison only)
     retrieval/                  # embedding entry point, query embedding + cache, Qdrant, BM25, chunking
     routing/router.py           # top-two categories + whether it's confident
-    decision/                   # small talk, signals, field extraction, rule 6, the rule engine
+    decision/                   # small talk, signals, field extraction, rule 6, rule + rune engines
     ticketing/client.py         # the only module that talks to the ticketing service
     notifications/              # HMAC signing, the idempotent status-change handler
     messaging/                  # WhatsApp: identity, formatting, inbound, Meta and Twilio clients
@@ -326,6 +359,7 @@ Dockerfile, compose.yaml        # runtime + stand-in images; api, worker, beat, 
 compose.prod.yaml, Caddyfile    # AWS single-box overlay: Caddy HTTPS in front of the api
 data/                           # categories.json, decision_rules.json, kb/ (11 articles)
 eval/eval_set.jsonl             # 94 labelled messages
+eval/independent*/              # blind-LLM sets: dev (122) and held-out (123), with generation logs
 docs/                           # task board, day plans, eval reports, design notes
 scripts/                        # ingest, eval, migrate, service checks, Jev and latency comparisons
 ```
