@@ -1,0 +1,9 @@
+Write 3 different messages.
+Each message asks the desk to actually DO something for the sender under the service-desk topic 'DNS / firewall change' (IT). The desk needs: change type, target, environment, reason. Each message must leave out at least one of those completely (do not hint at it), and should vary which one is left out.
+Use exactly one style per message, in this order:
+1. written on a phone: no capitals, abbreviations like 'pls', 'asap', 'u'
+2. phrased as a question ('is it possible to…', 'how do I get…', 'can this be…') although they want the desk to actually do it for them
+3. describes the problem they are having without saying explicitly what they want done
+
+---
+["hi pls open port 443 for api.aurumlife-cdn.com on firewall asap. claims team cant sync with new underwritng engine since morning. field agents r blocked frm the policy issuance portal. need it done tdy otherwise daily targets will be missed", "can the team add a dns A record for our new analytics dashboard in uat? hostname bi-insights.suraksha-life.internal should point to 10.45.67.89. is it possible to get this done by eod?", "urgent - since yesterday morning agents have been unable to access the claims portal at claims.dhanvarsha-life.in from office network. getting dns resolution timeout errors in production. port 8081 connectivity also failing intermittently. multiple branches affected - mumbai pune delhi ahmedabad. 40+ agents blocked unable to process death claims"]

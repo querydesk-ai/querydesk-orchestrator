@@ -1,0 +1,11 @@
+Write 5 different messages.
+Each message is something an employee sends to the internal service desk chat about: IT topics the desk might plausibly handle but that are NOT in this list: Password reset; UAT extension past 9 PM; Add server to cluster; Application restart; DNS / firewall change; Policy issuance delay; Commission / payout query; Agent onboarding / licensing; Policy endorsement; CRM lead access. For example VPN, email, Teams, software installation, Wi-Fi, shared drives. Mix requests and questions.
+Use exactly one style per message, in this order:
+1. anxious or frustrated, mentions a deadline or a manager waiting
+2. written on a phone: no capitals, abbreviations like 'pls', 'asap', 'u'
+3. terse, all lowercase, a couple of typos, little punctuation
+4. Hinglish: Hindi words in Latin script mixed with English, chat style
+5. polite and formal, 2-3 sentences that give some background first
+
+---
+["URGENT please help!! My VPN keeps disconnecting every few minutes and I have a client presentation for policy PL-2024-88531 in 25 minutes with Mr. Khanna. My manager Rajesh sir is already on the call and asked me to join immediately. I have rebooted twice already and nothing is working. This is the 3rd time this week, please escalate if needed, I cannot miss this meeting!", "vpn not connctng frm home tried restrt laptop 2 tyms still nt wrkng. pls help asap hav to login by 10am urgent", "laptop wont boot after windows update stuck on logo screen.. need it for tmrws branch visit hyd cant giv presentation w/o it", "bhai teams app open hi nahi ho raha aaj subah se, restart kiya laptop bhi phir bhi same error aa raha hai. ek client meeting hai 11 baje parul madam ke saath LifeCare iSales demo dena tha, ab kaise karu? please jaldi help karo", "Hello Team, I would like to seek your assistance regarding an IT issue I have been experiencing since Monday morning. My Outlook application on the office desktop is showing disconnected status and I am unable to send or receive any emails, which is affecting my pending correspondence with the underwriting team. Additionally, the shared drive on \\\\fileserver\\claims-archive appears to be inaccessible from my machine. Kindly look into this matter at the earliest and let me know if any details are required from my end."]

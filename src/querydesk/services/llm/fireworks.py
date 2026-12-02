@@ -42,6 +42,7 @@ async def chat_completion(
     model: str | None = None,
     max_tokens: int | None = None,
     temperature: float | None = None,
+    reasoning_effort: str | None = None,
 ) -> str:
     """
     Send a chat completion request. Returns the assistant's reply text.
@@ -54,6 +55,10 @@ async def chat_completion(
         "max_tokens": settings.chat_max_tokens if max_tokens is None else max_tokens,
         "temperature": settings.chat_temperature if temperature is None else temperature,
     }
+    if reasoning_effort is not None:
+        # "none" / "low" / "medium" / "high": how much hidden reasoning the
+        # model may spend before answering. Omitted = the model's default.
+        payload["reasoning_effort"] = reasoning_effort
     headers = _auth_headers()
 
     async with httpx.AsyncClient(timeout=settings.chat_timeout_s) as client:
@@ -87,6 +92,37 @@ async def chat_completion(
         )
 
     return content
+
+
+async def systemone(state: dict, questions: dict, model: str | None = None) -> dict:
+    """
+    One System One evaluation: typed questions about a `state`, answered with
+    calibrated probabilities. Fireworks' routers (rune) serve only this
+    endpoint, not /chat/completions. Returns the `answers` map, keyed like
+    `questions`. Billed per token, like chat.
+    """
+    payload = {"model": model or settings.rune_model, "state": state, "questions": questions}
+    headers = _auth_headers()
+    async with httpx.AsyncClient(timeout=settings.rune_timeout_s) as client:
+        try:
+            resp = await client.post(
+                f"{FIREWORKS_BASE_URL}/systemone", json=payload, headers=headers
+            )
+        except httpx.HTTPError as e:
+            raise FireworksError(f"Fireworks systemone request failed: {e!r}") from e
+    if resp.status_code != 200:
+        raise FireworksError(
+            f"Fireworks systemone call failed: {resp.status_code} {resp.text[:300]}"
+        )
+    try:
+        answers = resp.json()["answers"]
+        if not isinstance(answers, dict):
+            raise TypeError("answers is not an object")
+    except (ValueError, KeyError, TypeError) as e:
+        raise FireworksError(
+            f"Fireworks systemone response was malformed: {resp.text[:200]}"
+        ) from e
+    return answers
 
 
 async def embed_text(texts: list[str], model: str | None = None) -> list[list[float]]:

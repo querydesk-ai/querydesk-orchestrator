@@ -1,0 +1,13 @@
+Write 3 different messages.
+Each message only asks for INFORMATION about the service-desk topic 'Commission / payout query' (Ops): how it works, how long it takes, who approves it, what an error means, what the rules are. The sender does not want anything done yet.
+Use exactly one style per message, in this order:
+1. uses internal jargon and abbreviations, very short
+2. opens with a greeting or 'hi team', then gets to the point
+3. anxious or frustrated, mentions a deadline or a manager waiting
+
+---
+["Need clarity on OMS payout cycle - what's the TAT for FYC disbursement post-policy issuance? Also, who approves the trail commission override request, RM or ZM? Just want to understand the workflow, no action needed."]
+
+["Hi team, could you explain how the commission payout works for group term policies sold through the corporate channel? Want to understand the approval matrix and typical turnaround time from policy inception to agent credit."]
+
+["Urgent - my ZM is chasing me on this and I have no clue what's happening. Agent code 4421, policy 0987654321 - what's the SLA on commission processing for ULIP plans? Getting a payout mismatch error on CRM portal, need to explain to manager in next 20 mins. Please help with the rule behind it."]

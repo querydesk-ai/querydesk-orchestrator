@@ -1,0 +1,11 @@
+Write 5 different messages.
+Each message is something an employee sends to the internal service desk chat about: personal laptop, desktop, printer, phone or other hardware problems. Mix requests and questions.
+Use exactly one style per message, in this order:
+1. written on a phone: no capitals, abbreviations like 'pls', 'asap', 'u'
+2. terse, all lowercase, a couple of typos, little punctuation
+3. Hinglish: Hindi words in Latin script mixed with English, chat style
+4. polite and formal, 2-3 sentences that give some background first
+5. long and rambling, 4-5 sentences, the key point buried in the middle
+
+---
+["hi my office laptop is not booting up since morning tried 3-4 times pls help asap i have 4 client meetings today and policy no LIC928374 renewal pending", "desktop in my cubicle wont turn on, power button not responding, tried unplugging twice stil nothing", "Mera desk ka phone set kuch awaaz nahi aa raha, ring bhi nahi ho raha aur extensions se bhi contact nahi ho pa raha, terminal se calls nahi jaa rahe kuch karwa do jaldi", "Dear IT Support team, I am writing to report an issue with my personal laptop that has been connected to the office network. Since yesterday evening, the Wi-Fi adapter is not detecting any available networks despite multiple restarts. Could you please assist me in resolving this at the earliest, as I am unable to access the CRM portal for processing agent code AG-4421 reports.", "Hi everyone, I just shifted to a new seat last week on the 5th floor near the claims processing team and everything was working fine initially but since Monday my printer has been acting up and showing weird error messages, I did manage to print one document yesterday morning around 9am before the meeting but after that it started giving an offline error, can someone from the hardware team please come and check the printer on my floor as well as check the network cable behind the CPU because I am suspecting the issue might be with the connection rather than the printer itself."]

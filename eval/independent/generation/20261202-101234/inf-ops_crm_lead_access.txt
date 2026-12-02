@@ -1,0 +1,9 @@
+Write 3 different messages.
+Each message only asks for INFORMATION about the service-desk topic 'CRM lead access' (Ops): how it works, how long it takes, who approves it, what an error means, what the rules are. The sender does not want anything done yet.
+Use exactly one style per message, in this order:
+1. asks how something works without a question mark
+2. starts with 'I need to know' or 'tell me', so it reads like a request but only asks for information
+3. terse, all lowercase, a couple of typos, little punctuation
+
+---
+["Need to understand how the lead access flow works in the new iCRM portal since our Andheri branch just got onboarded last week and I have no clue who assigns the territory leads or what permissions are required for an agent to start seeing them in the dashboard","I need to know how long it usually takes to get lead access in CRM for a new agent who just joined the term life vertical, and also who exactly signs off on it from the ops side - is it the regional manager or someone at the central ops desk in Mumbai","lead access in crm not working for agent id 88234, keep getting \"insufficient priveledges\" error since monday morn... just want to know what this error means and who handles this kinda thing, dont need any fix done yet just info"]

@@ -1,0 +1,9 @@
+Write 3 different messages.
+Each message only asks for INFORMATION about the service-desk topic 'Agent onboarding / licensing' (Ops): how it works, how long it takes, who approves it, what an error means, what the rules are. The sender does not want anything done yet.
+Use exactly one style per message, in this order:
+1. written on a phone: no capitals, abbreviations like 'pls', 'asap', 'u'
+2. asks how something works without a question mark
+3. starts with 'I need to know' or 'tell me', so it reads like a request but only asks for information
+
+---
+["hi can u tell me how the agent licensing process works our branch is onboarding 2 new advisors next week for lic jeevan labh scheme, one is sandeep patel and other is meera iyer. they submitted irda certs last friday but not sure who approves and how long it takes pls clarify asap", "Need to understand how the agent onboarding workflow is configured in the ops portal for our renewals team - specifically how the POSP license gets linked to the agent code and what triggers the IRDA verification step before they can start selling the new endowment plan", "I need to know what the standard turnaround time is for getting a new agent's IRDA license number mapped to their employee ID in the system. We have Rohit Verma joining the Bhopal branch on 1st April for selling the Aadhaar Shila plan and HR needs confirmation on the licensing timeline"]

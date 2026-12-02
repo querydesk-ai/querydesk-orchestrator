@@ -1,0 +1,9 @@
+Write 3 different messages.
+Each message asks the desk to actually DO something for the sender under the service-desk topic 'Application restart' (IT). The message must clearly state values for every one of: application, environment.
+Use exactly one style per message, in this order:
+1. long and rambling, 4-5 sentences, the key point buried in the middle
+2. uses internal jargon and abbreviations, very short
+3. opens with a greeting or 'hi team', then gets to the point
+
+---
+["Hi, hope you're doing well today — I wanted to flag something that's been bothering me since yesterday afternoon actually, though I kept putting off writing in. I had a long call with one of our senior agents (Mr. Rajesh Khanna, agent code 44219) about his policy renewal and he was getting frustrated because the page kept timing out. Can someone please restart the PolicyServ application on the PROD environment, since it seems completely hung on his workstation too? Also if there's any chance you could check the underlying logs to see if there's something deeper going on I would really appreciate it, no rush on that part though. Thanks once again!", "Bounce CRMNext on SIT env, hung since 9am IST. Pls asap, TY.", "Hi team, can you please restart the iQuote application on the PROD environment? It's been unresponsive for the last hour and I'm unable to generate quotes for a client meeting at 4pm. Appreciate the quick help."]

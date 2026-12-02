@@ -1,0 +1,9 @@
+Write 3 different messages.
+Each message asks the desk to actually DO something for the sender under the service-desk topic 'Policy endorsement' (Ops). The desk needs: policy number, field, new value. Each message must leave out at least one of those completely (do not hint at it), and should vary which one is left out.
+Use exactly one style per message, in this order:
+1. describes the problem they are having without saying explicitly what they want done
+2. terse, all lowercase, a couple of typos, little punctuation
+3. Hinglish: Hindi words in Latin script mixed with English, chat style
+
+---
+["Hi Team, customer Mr. Rajesh Verma is on call and is very upset. Policy LIC/2023/789012 is still showing his old Delhi flat address even though he relocated some months back. He says his premium receipts are going to the wrong place since 2 months. Customer is threatening to escalate to manager if this is not sorted out today.","plz updte nominee name to priya shrma on priority cutomer waitng since 10 min","bhai ek urgent endorsement chahiye policy LIC/2021/334455 ke liye - customer ne jo naya bataya hai wo 9988776655 hai, daal do jaldi"]

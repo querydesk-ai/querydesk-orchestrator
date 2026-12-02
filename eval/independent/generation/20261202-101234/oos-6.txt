@@ -1,0 +1,19 @@
+Write 5 different messages.
+Each message is something an employee sends to the internal service desk chat about: messages too vague to act on ('it is not working', 'urgent help', 'same issue again') or chit-chat that is not a greeting. Mix requests and questions.
+Use exactly one style per message, in this order:
+1. long and rambling, 4-5 sentences, the key point buried in the middle
+2. uses internal jargon and abbreviations, very short
+3. opens with a greeting or 'hi team', then gets to the point
+4. anxious or frustrated, mentions a deadline or a manager waiting
+5. written on a phone: no capitals, abbreviations like 'pls', 'asap', 'u'
+
+---
+```json
+[
+  "So I was going through my morning routine as usual and logged into the system to start working on the pending policy renewals from yesterday, didn't even get my coffee yet. Last week everything was absolutely fine, completed around 15 renewals with zero issues, even got appreciation from my RM for the throughput. But from this morning onwards whenever I click on the renewal tab in our POS portal the screen just freezes and goes blank after a few seconds, I tried it on three different policies already (RA12345678, RC87654321 and a term plan) all the same result. By the way has anyone received the updated password policy mail that HR sent today morning? Anyway please look into the POS renewal tab issue quickly because manager is on floor today for some review and I really can't afford a system glitch right now.",
+  "POS renewal tab throwing 504 since 9am. IWS also showing intermittent timeout. RCRT #4521 raised yesterday still pending. Pls escalate IMM to infra, same issue again.",
+  "Hi team, hope everyone had a good lunch break! Quick question - has anyone else noticed the POS portal acting weird today? Mine keeps loading slowly and I can't tell if it's just my system or something wider. Also wanted to ask, are we supposed to fill that new KYC declaration form before EOD today or is it optional, nobody from my cluster has any clarity. Thanks!",
+  "PLEASE HELP URGENTLY. Manager Mr. Sharma is in a review meeting with the regional head right now and they need the new business MIS report for Q3 urgently. I've been trying to generate it from the MIS dashboard for the last 2 hours but it keeps showing some error popup, I have tried everything possible from my end. If I don't get this in the next 30 mins there will be serious escalation, someone please respond ASAP.",
+  "hi team pls help asap my laptop is not opening the pos portal since morning tried restarting 4 times cleared cache also done same issue again n i have client meeting in 1 hr for policy surrender cant even pull up the rn doc RN/2024/8765 someone call me back on 9876543210 thx if u can sort it out today"
+]
+```

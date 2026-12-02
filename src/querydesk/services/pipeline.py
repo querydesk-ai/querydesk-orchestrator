@@ -413,6 +413,8 @@ def _log(
         "requires_approval": out.requires_approval,
         "overrides": out.overrides,
         "extraction_ok": out.extraction_ok,
+        # A model classifier's verdict (decision_engine=rune); kept in details.
+        "classifier": out.classifier,
         "sr_id": result.sr_id if result else None,
         # Set when acting on the decision failed (generation, SR creation).
         "error": error,
@@ -630,10 +632,29 @@ async def _decide_fresh(
     start = time.perf_counter()
     intent = classify(query)
     search_query = search_query or query
+    # A model classifier (rune) needs only the text: start it now so it runs
+    # alongside embedding and search. It reads the original query, like the
+    # rule signals; the rule engine's prefetch is a no-op.
+    prefetch = asyncio.get_running_loop().create_task(engine.prefetch(query))
+    try:
+        return await _decide_fresh_with(query, engine, search_query, intent, prefetch, start)
+    finally:
+        if not prefetch.done():
+            prefetch.cancel()
 
-    if intent.is_status:
+
+async def _decide_fresh_with(
+    query: str,
+    engine: DecisionEngine,
+    search_query: str,
+    intent: Intent,
+    prefetch: asyncio.Task,
+    start: float,
+) -> _Fresh:
+    if intent.is_status and not engine.decides_status:
         # Rule 1 needs nothing but the intent, so a status question skips the
-        # embedding (~2 s, a Fireworks call) and the search entirely.
+        # embedding (~2 s, a Fireworks call) and the search entirely. An engine
+        # whose classifier decides status (rune) sees every message in full.
         out = await engine.decide(
             DecisionInput(
                 query=query,
@@ -641,6 +662,7 @@ async def _decide_fresh(
                 has_hits=False,
                 router=RouterResult(),
                 intent=intent,
+                prefetched=await prefetch,
             )
         )
         decided = round((time.perf_counter() - start) * 1000, 1)
@@ -669,6 +691,8 @@ async def _decide_fresh(
     retrieval: rag.Retrieval = found["retrieval"]
     router: RouterResult = found["router"]
     searched = time.perf_counter()
+    prefetched = await prefetch
+    classified = time.perf_counter()
 
     out = await engine.decide(
         DecisionInput(
@@ -677,14 +701,18 @@ async def _decide_fresh(
             has_hits=bool(retrieval.hits),
             router=router,
             intent=intent,
+            prefetched=prefetched,
         )
     )
     decided = time.perf_counter()
     timings = {
         "embed": round((embedded - start) * 1000, 1),
         "search": round((searched - embedded) * 1000, 1),
+        # How long the message waited for the classifier after search: the
+        # part of its call that embedding and search did not hide.
+        "classifier_wait": round((classified - searched) * 1000, 1),
         # The decision layer's own cost; the LLM extraction is reported apart.
-        "decide": round((decided - searched) * 1000 - (out.extraction_ms or 0), 1),
+        "decide": round((decided - classified) * 1000 - (out.extraction_ms or 0), 1),
         "extraction": out.extraction_ms,
     }
     return _Fresh(retrieval, router, intent, out, start, timings, search_query)

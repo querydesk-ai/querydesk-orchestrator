@@ -1,0 +1,11 @@
+Write 5 different messages.
+Each message is something an employee sends to the internal service desk chat about: personal laptop, desktop, printer, phone or other hardware problems. Mix requests and questions.
+Use exactly one style per message, in this order:
+1. uses internal jargon and abbreviations, very short
+2. opens with a greeting or 'hi team', then gets to the point
+3. anxious or frustrated, mentions a deadline or a manager waiting
+4. written on a phone: no capitals, abbreviations like 'pls', 'asap', 'u'
+5. terse, all lowercase, a couple of typos, little punctuation
+
+---
+["hi BSOD on lappy again. crystaldiskinfo shows ssd health 8% on c: drive. need image recovery + OS reload. cant login to coreinsure portal for ULIP processing today. ticket #INC8842019 pls escalate L2 asap", "Hi Team, the desktop at Claims POD 4 (ext 3322) is stuck on 'configuring windows update' since 9am. I have 4 maturity claim settlements pending and Mr. Anand has been calling on his registered mobile for status. Kindly help, tried ctr+alt+del multiple times no luck.", "URGENT!! HP Laserjet Pro M404dn on the branch admins desk is showing 'paper jam tray 2' for the last 45 mins. Cleared tray twice, restarted once, still red light. Policy bond for policy no. LIC/2023/92814 (Mr. Mehta, endowment plan) needs to be ready by 3pm or my BM Mr. Krishnan will pull this up in the regional review. PLEASE send someone fast!!", "hi office desk fone not ringing frm mrng tried restart n reset no use. im missing agent inbound calls. ext 2098 dead. pls look into asap. also win11 on lappy showing red x on batt icon not charging fully today, charger light blinking orange", "mointor flickrng on wrkstn 2 cubicle 17 since 1130am vga cable loose maybe. need new cable or swap pc. also printer tray 1 paper jam cleared paper still red light wont print the claim settlemnt letters"]

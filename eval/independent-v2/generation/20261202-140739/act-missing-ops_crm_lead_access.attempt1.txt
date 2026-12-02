@@ -1,0 +1,8 @@
+Write 3 different messages.
+Each message asks the desk to actually DO something for the sender under the service-desk topic 'CRM lead access' (Ops). The desk needs: agent code, issue. Each message must leave out at least one of those completely (do not hint at it), and should vary which one is left out.
+Use exactly one style per message, in this order:
+1. polite and formal, 2-3 sentences that give some background first
+2. long and rambling, 4-5 sentences, the key point buried in the middle
+3. uses internal jargon and abbreviations, very short
+
+---

@@ -1,0 +1,15 @@
+Write 5 different messages.
+Each message is something an employee sends to the internal service desk chat about: messages too vague to act on ('it is not working', 'urgent help', 'same issue again') or chit-chat that is not a greeting. Mix requests and questions.
+Use exactly one style per message, in this order:
+1. terse, all lowercase, a couple of typos, little punctuation
+2. Hinglish: Hindi words in Latin script mixed with English, chat style
+3. polite and formal, 2-3 sentences that give some background first
+4. long and rambling, 4-5 sentences, the key point buried in the middle
+5. uses internal jargon and abbreviations, very short
+
+---
+["policy servng portal not woking tdy plz look into it urgent",
+"bhai ye naya iBoss portal open hi nahi ho raha subah se, login karke dekha tab bhi same error aa raha hai, kuch toh gadbad hai",
+"Hello Team, I would like to bring to your kind attention an issue I am facing with the policy servicing module since morning. The page is not loading properly and the existing customer search is throwing a timeout error, kindly look into it at the earliest.",
+"Hi team, so I was helping one of our agents from the Lucknow branch to update his KYC records yesterday evening and everything was working fine then, but today when I tried to do the same thing for another agent from the Pune branch for the onboarding module I noticed that the page just keeps spinning and nothing happens, also the dropdown for branch selection is not populating, can someone please check why this is happening because I have around 12 onboarding requests pending and the SM is asking for an update by end of day",
+"PFR/CRM down since 0830 hrs, unable to process UW cases, pls escalate to L2 ASAP"]

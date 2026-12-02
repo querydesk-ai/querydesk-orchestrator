@@ -1,0 +1,9 @@
+Write 3 different messages.
+Each message only asks for INFORMATION about the service-desk topic 'CRM lead access' (Ops): how it works, how long it takes, who approves it, what an error means, what the rules are. The sender does not want anything done yet.
+Use exactly one style per message, in this order:
+1. long and rambling, 4-5 sentences, the key point buried in the middle
+2. uses internal jargon and abbreviations, very short
+3. opens with a greeting or 'hi team', then gets to the point
+
+---
+["Hi everyone, I had a quick doubt that's been on my mind since yesterday's sync with Rajesh from the south zone branch — see, our team has been getting a lot of fresh inquiries through the agent portal lately and most of them are coming in tagged to the wrong relationship manager, so I've been manually re-assigning them in the client management tool but it's becoming a hassle, and I just wanted to understand how the lead visibility thing is actually supposed to work for someone at my level — like who exactly gets to see the leads from the Mumbai region campaign, what the approval flow looks like when I request access, and whether there's a turnaround time I should be quoting to my TL Anita ma'am when she asks, because right now I'm just guessing and it doesn't look great. Also if anyone can tell me whether POL/2024-098123 leads need a special privilege or it's the same as regular ones that would help.", "Need SOP clarity on CRM lead access — RM role, TAT for new req, approver auth matrix? Also pls confirm if PROD vs UAT roles differ for leads module.", "Hi team, quick question — can someone explain how the lead access request process works for the new client management system? Specifically what the turnaround time is and who signs off on it for someone in my position."]

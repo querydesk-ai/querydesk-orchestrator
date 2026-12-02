@@ -1,0 +1,9 @@
+Write 3 different messages.
+Each message asks the desk to actually DO something for the sender under the service-desk topic 'Commission / payout query' (Ops). The message must clearly state values for every one of: agent code, month.
+Use exactly one style per message, in this order:
+1. polite and formal, 2-3 sentences that give some background first
+2. long and rambling, 4-5 sentences, the key point buried in the middle
+3. uses internal jargon and abbreviations, very short
+
+---
+["Dear Team, I have been working as an agency partner with LIC for the past six years and handle mostly group schemes for corporate clients in the Bangalore region. I would be most grateful if you could kindly look into my commission statement for August 2024 under agent code AG-47821, as the payout appears to be lower than what was initially communicated. Please do let me know if any additional documents are needed from my end.","Hi, I was hoping you could help me out with something that's been bothering me for the last few weeks now since we switched over to the new portal. Last week I tried downloading my commission ledger from the agent portal and the figures just didn't add up — I was expecting roughly around 92k as per the trail mail from HO but what's reflecting in my account seems quite off. Actually the real issue is that I need you to please check and confirm the commission payout that has been credited against my agent code 309742 for the month of July 2024 because the figure showing in the system is different from what I was told. Apologies for the long message but I have been chasing this for a while now, would really appreciate a quick resolution.","Commission mismatch for AG-33498, Aug'24. NB posted in branch but payout not tallied with HO ledger. Pls check reversal/correction on priority."]

@@ -39,6 +39,10 @@ uv run scripts/ingest.py --recreate         # re-index data/kb into Qdrant
 uv run scripts/eval_run.py                  # eval set vs live services + decision layer -> eval/results/
 uv run scripts/eval_report.py               # proposals + docs/eval-report-latest.md (never edits config)
 uv run scripts/eval_report.py --out docs/eval-report-vN.md --title "Eval report vN"   # publish one
+uv run scripts/eval_generate.py              # blind-LLM draft of the independent set (docs/eval-independent.md)
+uv run scripts/eval_generate.py --out eval/independent-v2 --id-prefix ind2 --style-offset 5   # a fresh held-out draft
+uv run scripts/eval_run.py --set eval/independent/eval_set.jsonl --engine rune   # other set / engine
+uv run scripts/eval_compare.py A.jsonl B.jsonl --out docs/x.md   # paired engine comparison + sign test
 uv run --with psutil scripts/latency_spike.py   # local embedding models vs qwen3 (in-memory Qdrant)
 
 # Stand-in for the ticketing service (contract v1.1), until it is deployed:
@@ -101,12 +105,13 @@ Everything after SR creation is async (webhook → Redis → Celery).
   `extract_follow_up()` on **the reply only** → merge, where a stated value may correct a collected
   one (`corrected:` override) → `engine.complete_sr()` → `_advance()`: raise / ask again / escalate
   after `conversation_max_follow_ups`). A status question (`signals.classify().is_status`) is decided
-  **before** any embedding or search — rule 1 needs only the intent — and answered by
+  **before** any embedding or search (unless the engine `decides_status`, as rune does) — rule 1 needs only the intent — and answered by
   `services/status.py` (open SRs, or one SR by number; someone else's SR reads exactly like a
   missing one). A reply that states no field is decided as a fresh message
   (`_decide_fresh()`, no side effects): a rule-5 `ESCALATE` means it made no sense on its own, so
   it counts as an unhelpful follow-up (`unanswered:` override); anything else clears the
-  conversation and is acted on normally. The fresh flow: embed once → `rag.retrieve()` +
+  conversation and is acted on normally. The fresh flow: `engine.prefetch()` starts (rune's
+  call, so it runs alongside embedding; a no-op for the rules) → embed once → `rag.retrieve()` +
   `router.route()` concurrently → `signals.classify()` → `engine.decide()` → act (generate / create
   SR / ask for fields and open a conversation / escalate) → one `querydesk.decision` log line with
   its `turn` (PRD F10). `_log()` also hands the same record to `postgres_store.record_decision()`
@@ -158,7 +163,9 @@ Everything after SR creation is async (webhook → Redis → Celery).
   model copies sentences from it into fields. First-message extraction is not grounded: a
   categorical reading like `change_type: "firewall change"` is fair there, and the eval measures it),
   `rules.py` (rule 6 from `data/decision_rules.json`, tighten-only, validated against the catalog),
-  `engine.py` (`DecisionEngine` interface + `RuleEngine`, chosen by `decision_engine`).
+  `engine.py` (`DecisionEngine` interface + `RuleEngine`, chosen by `decision_engine`; `RuneEngine`
+  is on trial: rune, Fireworks System One via `fireworks.systemone()`, decides intent + category,
+  `rune.py` builds the questions; it is not the default, see `docs/eval-independent.md`).
 - `services/notifications/`: `signing.py` (HMAC-SHA256 hex of the raw body in `X-Signature`;
   empty `WEBHOOK_SECRET` rejects all) and `notify.py` — `handle_status_change()` is the **only**
   write path for a status notification, used by both the webhook task and `reconcile()`. It is

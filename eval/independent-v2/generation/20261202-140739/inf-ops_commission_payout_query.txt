@@ -1,0 +1,15 @@
+Write 3 different messages.
+Each message only asks for INFORMATION about the service-desk topic 'Commission / payout query' (Ops): how it works, how long it takes, who approves it, what an error means, what the rules are. The sender does not want anything done yet.
+Use exactly one style per message, in this order:
+1. uses internal jargon and abbreviations, very short
+2. opens with a greeting or 'hi team', then gets to the point
+3. anxious or frustrated, mentions a deadline or a manager waiting
+
+---
+```json
+[
+  "Need clarity on comm payout TAT for POSP channel — when does 1st yr trigger post-policy issue? Also, is it NEFT or RTGS by default for agents like AG-44231? Policy in q is 87654321. Thx.",
+  "Hi team, could you explain how the commission payout process works for traditional plans sold via the POSP route? Specifically I want to know — (1) when is 1st yr comm disbursed after policy issuance, (2) who approves it (branch ops or central payroll), and (3) what's the typical TAT. Just need an understanding, not raising a ticket. Thanks!",
+  "Hi — need urgent help here, genuinely stuck. My RM is in a review at 4 PM today and wants the commission breakup for agent BR-7723 for Sept-Oct sales (policies 44567812, 44567813, 44567814). Why is the payout still showing 'pending' in FinPac even though all policies are paid and in force? Could someone explain what's pending and which approval it is stuck on? My manager will call me if I turn up empty-handed, please."
+]
+```

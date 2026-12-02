@@ -1,0 +1,9 @@
+Write 3 different messages.
+Each message asks the desk to actually DO something for the sender under the service-desk topic 'Agent onboarding / licensing' (Ops). The message must clearly state values for every one of: agent name, license number, region.
+Use exactly one style per message, in this order:
+1. terse, all lowercase, a couple of typos, little punctuation
+2. Hinglish: Hindi words in Latin script mixed with English, chat style
+3. polite and formal, 2-3 sentences that give some background first
+
+---
+["pls onbord new agnt ravi kumar lic no IRDA-LA-2023-48721 region south he needs pos portal acess by monday thx", "Guys ek naya agent onboard karna hai urgently - Priya Sharma, license no IRDA-LA-2024-11203, west region se hai. Usko pos portal ki access chahiye, training portal ka access bhi de do please. Branch mapping bhi karwana hai, jaldi kar do bhai", "I would like to request the onboarding of our newly recruited agent, Mr. Mohammed Faisal (License No. IRDA-LA-2023-76890), who will be operating in the North region. As he is scheduled to commence his field activities from the 1st of next month, we kindly request that his POS portal credentials, IRDA training module access, and branch-level mapping be enabled at the earliest. Please confirm once the process has been initiated."]

@@ -1,0 +1,9 @@
+Write 3 different messages.
+Each message asks the desk to actually DO something for the sender under the service-desk topic 'Add server to cluster' (IT). The message must clearly state values for every one of: cluster, environment, reason.
+Use exactly one style per message, in this order:
+1. terse, all lowercase, a couple of typos, little punctuation
+2. Hinglish: Hindi words in Latin script mixed with English, chat style
+3. polite and formal, 2-3 sentences that give some background first
+
+---
+["hey pls add srv-blr-08 node to the claims-prod cluster, need it in prod env, monthend batch job runs this friday for agent code 4421 and current servers wont handle the load", "bhai ek urgent kaam hai, policy-db cluster me ek naya server add karna hai, prod env me chahiye kyunki renewal season start hone wala hai aur existing nodes pe load 80% cross kar gya hai, please jaldi kar do", "Hello Team, we are currently preparing for our annual policy renewal cycle which commences on 5th December and anticipate a significant surge in traffic on our customer portal. Could you kindly add a new application server (node app-mum-07) to the portal-production cluster in the production environment so that we can comfortably handle the anticipated workload without any service degradation"]

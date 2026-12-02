@@ -1,0 +1,13 @@
+Write 3 different messages.
+Each message asks the desk to actually DO something for the sender under the service-desk topic 'CRM lead access' (Ops). The desk needs: agent code, issue. Each message must leave out at least one of those completely (do not hint at it), and should vary which one is left out.
+Use exactly one style per message, in this order:
+1. written on a phone: no capitals, abbreviations like 'pls', 'asap', 'u'
+2. phrased as a question ('is it possible to…', 'how do I get…', 'can this be…') although they want the desk to actually do it for them
+3. describes the problem they are having without saying explicitly what they want done
+
+---
+[
+    "hi team, need urgent help with the lead portal, cant see my assigned leads since morning, pls fix asap",
+    "Hi, how do I get the lead access set up for my profile? My agent code is 12345.",
+    "Since yesterday, the leads section in my CRM is not loading any data. It just shows a blank screen when I click on the leads tab. I have tried clearing cache and using a different browser, but the issue persists. No leads are visible for any of my assigned policies."
+]

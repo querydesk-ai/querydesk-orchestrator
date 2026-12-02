@@ -1,0 +1,9 @@
+Write 3 different messages.
+Each message only asks for INFORMATION about the service-desk topic 'UAT extension past 9 PM' (IT): how it works, how long it takes, who approves it, what an error means, what the rules are. The sender does not want anything done yet.
+Use exactly one style per message, in this order:
+1. starts with 'I need to know' or 'tell me', so it reads like a request but only asks for information
+2. terse, all lowercase, a couple of typos, little punctuation
+3. Hinglish: Hindi words in Latin script mixed with English, chat style
+
+---
+["I need to know how the UAT extension past 9 PM actually works for the new claims module rollout. Who is the final approver for extending the testing window, how long does approval typically take, and are there any restrictions around doing it on weekends or month-end? Not raising a request yet — just want to understand the rules before our sprint planning next Tuesday.", "hey quick one - uat extension past 9pm how does it work?? who signs off n how much time does approval usualy take.. just need info nothing else", "yaar ek info chahiye thi - UAT ko 9 PM ke baad extend karne ke liye process kya hota hai? approval kisse milta hai aur kitna time lagta hai generally? abhi kuch karna nahi hai bas samajhna tha kyunki next sprint planning mein shayad zarurat pad sakti hai weekend testing ke liye"]

@@ -1,0 +1,9 @@
+Write 3 different messages.
+Each message asks the desk to actually DO something for the sender under the service-desk topic 'Commission / payout query' (Ops). The desk needs: agent code, month. Each message must leave out at least one of those completely (do not hint at it), and should vary which one is left out.
+Use exactly one style per message, in this order:
+1. phrased as a question ('is it possible to…', 'how do I get…', 'can this be…') although they want the desk to actually do it for them
+2. describes the problem they are having without saying explicitly what they want done
+3. terse, all lowercase, a couple of typos, little punctuation
+
+---
+["Hi, is it possible for you to pull up my commission statement for October? I noticed the payout for the LifeEasy term plan group seems lower than expected. Let me know what you need from me.", "My commission dashboard shows zeros for several policies under agent code 8892, even though the policies are active and premiums are paid. This started after the last portal update.", "yo commision not posted for my policies plz fix asap"]

@@ -1,0 +1,13 @@
+Write 3 different messages.
+Each message asks the desk to actually DO something for the sender under the service-desk topic 'UAT extension past 9 PM' (IT). The message must clearly state values for every one of: environment, extend until, reason.
+Use exactly one style per message, in this order:
+1. written on a phone: no capitals, abbreviations like 'pls', 'asap', 'u'
+2. phrased as a question ('is it possible to…', 'how do I get…', 'can this be…') although they want the desk to actually do it for them
+3. describes the problem they are having without saying explicitly what they want done
+
+---
+["hi team need urgent help asap pls - can u extend our crm_uat3 env past 9pm tonight till 12 midnight. we are still running regression suite on the new policy renewal engine module and havent finished edge case validations yet. agent codes 4012, 4015, 4088 are waiting on this. pls keep it open thx",
+
+"Hi team, is it possible to get the laps_uat1 environment extended past the 9 PM cut-off until around 11:30 PM tonight? We are executing the new lapse revival workflow UAT cycle and a couple of blocker tickets (INC-99822, INC-99840) on the premium recalculation engine just got resolved an hour back, so we still need to complete the user journey validations and capture screenshots for sign-off. Can you please keep the env available for us?",
+
+"Our testing team has been running UAT on the group_credit_uat environment since 9 AM today for the upcoming group term cover enhancements. We are midway through the negative test scenarios for the premium calculation logic and have around 18 test cases still pending execution. The environment gets auto-locked at 9 PM as per the standard nightly maintenance window and we are worried about losing tonight's progress since the build (v3.2.1) has to be signed off before the Monday release."]

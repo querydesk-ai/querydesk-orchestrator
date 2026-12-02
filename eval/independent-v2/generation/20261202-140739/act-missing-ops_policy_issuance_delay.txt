@@ -1,0 +1,9 @@
+Write 3 different messages.
+Each message asks the desk to actually DO something for the sender under the service-desk topic 'Policy issuance delay' (Ops). The desk needs: policy or proposal number. Each message must leave out at least one of those completely (do not hint at it), and should vary which one is left out.
+Use exactly one style per message, in this order:
+1. terse, all lowercase, a couple of typos, little punctuation
+2. Hinglish: Hindi words in Latin script mixed with English, chat style
+3. polite and formal, 2-3 sentences that give some background first
+
+---
+["prop PROP/2024/MH/88723 submittd on 3rd oct still no policy issued 15 dys later. cleint mr kumar is callng daily plz chk urgent need to dispatch by friday", "Hi team, mera policy number LIC/2024/567890 ka issue abhi tak pending hai pichle 3 hafton se. Proposal time pe submit kar diya tha sab documents ke saath par abhi tak koi update nahi mila. Agent code AG/3344 se apply hua tha. Customer bahut tez phone kar raha hai, kindly check karke jaldi batao kab tak issue hoga", "Dear Team, I am writing to bring to your attention a long-pending policy issuance case for our customer Ms. Priya Menon, whose proposal was processed through our Pune branch on 25th September 2024. All required KYC documentation, medical reports and premium payment confirmations have been duly completed and verified on our end, yet no communication has been sent to her regarding the status. As she has indicated that further delays may cause her to reconsider, I kindly request your urgent intervention to expedite the matter."]

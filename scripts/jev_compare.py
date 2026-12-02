@@ -22,6 +22,11 @@ the recorded run didn't; the rest reuse the recorded extraction.
 Usage:
     uv run scripts/jev_compare.py --max-batches 1      # spend one batch first, check it
     uv run scripts/jev_compare.py --budget 27          # the whole eval set, batches of 10
+
+    # Another set's run, a stratified subset, 1-credit batches, results saved
+    # for scripts/eval_compare.py:
+    uv run scripts/jev_compare.py --run eval/results/independent/<run>.jsonl
+        --sample 100 --batch-size 5 --budget 20 --save eval/results/independent-jev
 """
 
 import argparse
@@ -30,12 +35,14 @@ import hashlib
 import json
 import random
 import sys
+import time
 from pathlib import Path
 
 # Allow running as a plain script without an editable install (src/ layout).
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
 from querydesk.core.config import BASE_DIR, settings  # noqa: E402
+from querydesk.core.errors import JevError  # noqa: E402
 from querydesk.eval.report import _decisions, _pct  # noqa: E402
 from querydesk.services import catalog  # noqa: E402
 from querydesk.services.decision.engine import DecisionInput, RuleEngine  # noqa: E402
@@ -65,6 +72,29 @@ def batch_order(rows: list[dict]) -> list[dict]:
     return shuffled
 
 
+def stratified_sample(rows: list[dict], n: int, seed: int = 0) -> list[dict]:
+    """
+    n rows keeping each (kind, category) stratum's share, seeded so the subset
+    (and the Jev cache keys) never change. Largest remainders fill the rest.
+    """
+    if n >= len(rows):
+        return rows
+    strata: dict[tuple, list[dict]] = {}
+    for r in sorted(rows, key=lambda r: r["id"]):
+        strata.setdefault((r["kind"], r.get("category_id")), []).append(r)
+    rng = random.Random(seed)
+    for members in strata.values():
+        rng.shuffle(members)
+    quotas = {k: n * len(m) / len(rows) for k, m in strata.items()}
+    take = {k: int(q) for k, q in quotas.items()}
+    for k in sorted(quotas, key=lambda k: quotas[k] - take[k], reverse=True)[
+        : n - sum(take.values())
+    ]:
+        take[k] += 1
+    chosen = {r["id"] for k, m in strata.items() for r in m[: take[k]]}
+    return [r for r in rows if r["id"] in chosen]
+
+
 def latest_full_run() -> tuple[Path, list[dict]]:
     from querydesk.eval.schema import load_eval_set
 
@@ -87,6 +117,29 @@ def _cache_path(request: dict) -> Path:
     return CACHE_DIR / f"{digest}.json"
 
 
+# JevStation's free plan: 1 request per minute. A 429 is not charged.
+MIN_INTERVAL_S = 61.0
+_last_call: float | None = None
+
+
+async def _evaluate_paced(request: dict) -> jev.Evaluation:
+    """One evaluation, spaced MIN_INTERVAL_S from the last; one retry after a 429."""
+    global _last_call
+    for attempt in (1, 2):
+        if _last_call is not None:
+            wait = MIN_INTERVAL_S - (time.monotonic() - _last_call)
+            if wait > 0:
+                await asyncio.sleep(wait)
+        _last_call = time.monotonic()
+        try:
+            return await jev.evaluate(request)
+        except JevError as e:
+            if attempt == 2 or "429" not in str(e):
+                raise
+            print("  rate limited, waiting a minute")
+    raise AssertionError("unreachable")
+
+
 async def classify_rows(rows: list[dict], batch_size: int, budget: int, max_batches: int | None):
     """Jev intent per row id, from cache where possible. Stops at the budget."""
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
@@ -107,7 +160,7 @@ async def classify_rows(rows: list[dict], batch_size: int, budget: int, max_batc
             if spent + _cost(request) > budget:
                 print(f"  stop: batch {n} would cost {_cost(request)}, {spent}/{budget} spent")
                 break
-            evaluation = await jev.evaluate(request)
+            evaluation = await _evaluate_paced(request)
             path.write_text(json.dumps(evaluation.__dict__, indent=2), encoding="utf-8")
             spent += evaluation.credits_charged or _cost(request)
             remaining = evaluation.credits_remaining
@@ -172,7 +225,20 @@ async def decide_all(rows: list[dict], intents: dict[str, jev.JevIntent]):
                     intent=intent,
                 )
             )
-            out_rows.append({**r, "decision": out.decision.value, "rule": out.rule})
+            out_rows.append(
+                {
+                    **r,
+                    "decision": out.decision.value,
+                    "rule": out.rule,
+                    "decided_category": out.category_id,
+                    "missing_fields": out.missing_fields,
+                    "extraction_ok": out.extraction_ok,
+                }
+            )
+    for r in jev_rows:
+        ji = intents[r["id"]]
+        r["engine"] = "jev"
+        r["classifier"] = {"intent": ji.label, "intent_prob": ji.confidence}
     return rules_rows, jev_rows
 
 
@@ -211,8 +277,21 @@ def render(run: Path, rules_rows: list[dict], jev_rows: list[dict], intents) -> 
     return "\n".join(lines)
 
 
-async def main(batch_size: int, budget: int, max_batches: int | None) -> None:
-    run, rows = latest_full_run()
+async def main(
+    batch_size: int,
+    budget: int,
+    max_batches: int | None,
+    run_path: Path | None = None,
+    sample: int | None = None,
+    save: Path | None = None,
+) -> None:
+    if run_path is None:
+        run, rows = latest_full_run()
+    else:
+        run = run_path
+        rows = [json.loads(line) for line in run.read_text(encoding="utf-8").splitlines() if line]
+    if sample:
+        rows = stratified_sample(rows, sample)
     print(f"Replaying {run.name} ({len(rows)} rows), batches of {batch_size}, budget {budget}")
     intents = await classify_rows(rows, batch_size, budget, max_batches)
     if not intents:
@@ -226,6 +305,12 @@ async def main(batch_size: int, budget: int, max_batches: int | None) -> None:
         print(
             f"  note: {drift} rule-engine decisions differ from the recorded run (config changed?)"
         )
+    if save:
+        save.mkdir(parents=True, exist_ok=True)
+        for name, out_rows in (("rules", rules_rows), ("jev", jev_rows)):
+            path = save / f"{run.stem}-{name}.jsonl"
+            path.write_text("".join(json.dumps(r) + "\n" for r in out_rows), encoding="utf-8")
+            print(f"  saved {path}")
     print()
     print(render(run, rules_rows, jev_rows, intents))
 
@@ -240,5 +325,10 @@ if __name__ == "__main__":
     )
     parser.add_argument("--budget", type=int, default=3, help="max credits to spend this run")
     parser.add_argument("--max-batches", type=int, default=None, help="only the first N batches")
+    parser.add_argument("--run", type=Path, default=None, help="results file (default: latest)")
+    parser.add_argument("--sample", type=int, default=None, help="stratified subset of N rows")
+    parser.add_argument("--save", type=Path, default=None, help="write rules/jev results here")
     args = parser.parse_args()
-    asyncio.run(main(args.batch_size, args.budget, args.max_batches))
+    asyncio.run(
+        main(args.batch_size, args.budget, args.max_batches, args.run, args.sample, args.save)
+    )

@@ -1,0 +1,9 @@
+Write 3 different messages.
+Each message only asks for INFORMATION about the service-desk topic 'Policy issuance delay' (Ops): how it works, how long it takes, who approves it, what an error means, what the rules are. The sender does not want anything done yet.
+Use exactly one style per message, in this order:
+1. anxious or frustrated, mentions a deadline or a manager waiting
+2. written on a phone: no capitals, abbreviations like 'pls', 'asap', 'u'
+3. asks how something works without a question mark
+
+---
+["Hi, this is really urgent - policy number 22987456 for Mr. Rajiv Sharma has been sitting in 'pending issuance' status since 12 October on NewGen. Customer is threatening to escalate to IRDA and my branch manager Mr. Kulkarni wants a concrete answer from my end by today EOD. Please explain how the Ops-side issuance queue actually works, what the standard TAT is once medical reports are cleared, and who is the final signatory at Ops. I need to give my manager numbers, not excuses.", "hi team pls need some clarity on policy 88723451 stuck in pending issuance on liss portal since 23 oct... my agent code is KM4421 from andheri branch... want to know how long ops usually takes n who approves finally b4 policy is issued... mgr is on my head for update pls explain the process asap", "Need to understand the Ops-side workflow for policy issuance once a proposal gets submitted through InstaInsure for policies originating from our Hyderabad zonal office - specifically the steps NewGen triggers after underwriting clearance, the typical TAT at each stage, and what each of the pending status codes like P01, P04 and P07 actually mean for our policy number 44567890 case"]

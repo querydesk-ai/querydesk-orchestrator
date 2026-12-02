@@ -1,0 +1,9 @@
+Write 3 different messages.
+Each message asks the desk to actually DO something for the sender under the service-desk topic 'Policy endorsement' (Ops). The message must clearly state values for every one of: policy number, field, new value.
+Use exactly one style per message, in this order:
+1. long and rambling, 4-5 sentences, the key point buried in the middle
+2. uses internal jargon and abbreviations, very short
+3. opens with a greeting or 'hi team', then gets to the point
+
+---
+["Hey, hope everyone's doing well and managing the workload this week — I know things have been pretty hectic with so many cases coming in from the POS portal lately. So I just got a call from Mr. Rajesh Khanna who recently got married and wants to update his details, you know how these things usually come at the last minute from the customer's side. He wants the nominee field updated on his policy LIC/774455889, and the new value should be Sunita Khanna (his wife) with 100% share. Can someone please push this through the endorsement workflow today itself? Also let me know if I need to attach the marriage certificate or if the existing POI on file is enough. Thanks!", "EOM req LIC/992233445, DOB corr to 15/08/1979. Pls do EOD. TIA.", "Hi team, requesting an endorsement on policy LIC/665544332 — please change the premium mode from quarterly to annual. New value: annual mode. Kindly confirm once it is processed. Thank you!"]

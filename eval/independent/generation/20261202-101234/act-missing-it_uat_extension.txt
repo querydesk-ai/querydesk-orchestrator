@@ -1,0 +1,9 @@
+Write 3 different messages.
+Each message asks the desk to actually DO something for the sender under the service-desk topic 'UAT extension past 9 PM' (IT). The desk needs: environment, extend until, reason. Each message must leave out at least one of those completely (do not hint at it), and should vary which one is left out.
+Use exactly one style per message, in this order:
+1. long and rambling, 4-5 sentences, the key point buried in the middle
+2. uses internal jargon and abbreviations, very short
+3. opens with a greeting or 'hi team', then gets to the point
+
+---
+["Hey, hope you had a good lunch break today. So I've been chasing the vendor team since morning about the eBaoTech patch they were supposed to deploy and honestly it's been a frustrating day, the fixes only went in around 5 PM and I've been stuck waiting since then. On top of that my colleague Reena called in sick and I had to take over her part of the test plan for the annuity module, so things are running way behind schedule. Could you please keep the UAT environment accessible past 9 PM tonight, ideally till around midnight or maybe even later if needed? Apologies for the late heads-up, I should have raised this earlier but the day just got away from me.", "URGENT - UAT env access needed post 9PM. Reg suite for CR-INC-2024-9812 still pending, blocker on eBao ann new biz premium calc sub-module. Mphasis vendor deployed patch late, can't finish smoke today. Pls arrange, will coord with infra if reqd.", "Hi team, can you do me a quick favor? Need an extension past 9 tonight since I won't make the cutoff on my current run. Will need access till around 11:30 PM to wrap things up properly. Reason is we've been chasing an intermittent failure on the group term life regression scripts and want to capture enough traces to raise a vendor defect tomorrow. Please ping me once confirmed, thanks a lot!"]
