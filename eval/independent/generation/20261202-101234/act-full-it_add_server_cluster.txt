@@ -1,0 +1,9 @@
+Write 3 different messages.
+Each message asks the desk to actually DO something for the sender under the service-desk topic 'Add server to cluster' (IT). The message must clearly state values for every one of: cluster, environment, reason.
+Use exactly one style per message, in this order:
+1. opens with a greeting or 'hi team', then gets to the point
+2. anxious or frustrated, mentions a deadline or a manager waiting
+3. written on a phone: no capitals, abbreviations like 'pls', 'asap', 'u'
+
+---
+["Hi team, please add the newly provisioned server LICPOLUAT12 to the policy-admin cluster in our UAT environment. We need it for the KYC API integration testing that is scheduled to start from next Monday, so kindly confirm once the node is added and I will run the validation scripts. Let me know if any further details are required from my end.", "This is really urgent and my manager Meena ma'am is chasing me for an update every hour - I need this done by EOD today. The underwriting cluster in PROD is running on only 2 nodes now after one crashed last night, and quote generation has become painfully slow, the BD team is complaining non-stop. Please add the third node LICUWRPROD07 immediately, cannot push this to next week, the deadline for the new business push is this Friday itself.", "hi pls add new server to claims-prod cluster asap.. one node crashed yesterday and now remaining 2 are overloaded.. env is production.. reason is high cpu usage and timeout errors during claim intimation.. server CLMPRDAP05 already provisioned and on network.. u guys did same thing for policy cluster last month pls do it today only.. thanks"]

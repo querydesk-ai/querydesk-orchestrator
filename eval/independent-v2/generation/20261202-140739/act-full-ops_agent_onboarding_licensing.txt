@@ -1,0 +1,9 @@
+Write 3 different messages.
+Each message asks the desk to actually DO something for the sender under the service-desk topic 'Agent onboarding / licensing' (Ops). The message must clearly state values for every one of: agent name, license number, region.
+Use exactly one style per message, in this order:
+1. opens with a greeting or 'hi team', then gets to the point
+2. anxious or frustrated, mentions a deadline or a manager waiting
+3. written on a phone: no capitals, abbreviations like 'pls', 'asap', 'u'
+
+---
+["Hi team, Could you please process the onboarding for our new agent Vikram Singh - he is holding IRDA license number 2024-AG-78231, region is North Zone (Lucknow branch). His IRDA training exam is already cleared and we need his POS portal login activated by next week so he can start issuing policies. Please confirm once the license mapping is done on the system.", "This is really frustrating - we still don't have the licensing activation completed for our new agent Suresh Iyer, license number IRDA/LI/AG/99842, South Region (Chennai branch). My regional manager Mr. Bhattacharya is chasing me for an update every couple of hours and we have a branch-level sales review this Friday. Please escalate this and get his portal and commission code active TODAY, I cannot walk into that review without him being live on the system.", "hi pls help asap - need onboarding done for agent neha gupta, license no 2023/irda/55478, west zone (mumbai branch). all her kyc and irda docs were uploaded last wk but her iportal access still showing inactive. rm is askng for an update tdy itself. pls push it thru fast thx"]

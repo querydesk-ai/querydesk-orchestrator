@@ -1,0 +1,9 @@
+Write 3 different messages.
+Each message asks the desk to actually DO something for the sender under the service-desk topic 'Application restart' (IT). The message must clearly state values for every one of: application, environment.
+Use exactly one style per message, in this order:
+1. phrased as a question ('is it possible to…', 'how do I get…', 'can this be…') although they want the desk to actually do it for them
+2. describes the problem they are having without saying explicitly what they want done
+3. terse, all lowercase, a couple of typos, little punctuation
+
+---
+["Hi team, is it possible to get the NewGen application restarted on the UAT environment? I have a bunch of policy endorsements pending for agent code MR-3322 and the underwriting module has been hanging since 9 AM today. Could someone please do this for me at the earliest, my batch is getting delayed", "Since yesterday evening the AS400 lifeAsia application on our PROD environment has been behaving weirdly. Every time I try to open the claims processing screen for policy LN/2024/88734 the session freezes and I get kicked out automatically. Cleared cache, restarted my own laptop, even tried from a different machine in the claims room but same result. Three of us in the claims team are facing this right now", "hi pls restart the genins app on the dev server its not responding since mornng, need it for testing the agent portal flow today thx"]

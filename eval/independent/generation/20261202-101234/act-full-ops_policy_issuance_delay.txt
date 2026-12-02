@@ -1,0 +1,9 @@
+Write 3 different messages.
+Each message asks the desk to actually DO something for the sender under the service-desk topic 'Policy issuance delay' (Ops). The message must clearly state values for every one of: policy or proposal number.
+Use exactly one style per message, in this order:
+1. uses internal jargon and abbreviations, very short
+2. opens with a greeting or 'hi team', then gets to the point
+3. anxious or frustrated, mentions a deadline or a manager waiting
+
+---
+["URGENT: Proposal PN/2024/MUM/4471 stuck in UW queue >72hrs, pls expedite issuance & confirm SOA generation today.", "Hi team, could you please check on proposal number LIP-PROP-2024-008923? It's been pending for over a week now and hasn't moved into issuance. Customer is calling repeatedly. Kindly push it through and confirm once the policy is dispatched.", "I'm getting really stressed here — my manager Mrs. Kulkarni is chasing me for an update on policy PL-2024-DEL-22987 that's still not issued even after 10 days. The renewal premium was collected last Tuesday and the client is threatening to cancel. Please issue it TODAY, I have a 5pm sync to give her an answer."]

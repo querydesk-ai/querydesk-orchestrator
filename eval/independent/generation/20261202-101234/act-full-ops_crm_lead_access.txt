@@ -1,0 +1,12 @@
+Write 3 different messages.
+Each message asks the desk to actually DO something for the sender under the service-desk topic 'CRM lead access' (Ops). The message must clearly state values for every one of: agent code, issue.
+Use exactly one style per message, in this order:
+1. anxious or frustrated, mentions a deadline or a manager waiting
+2. written on a phone: no capitals, abbreviations like 'pls', 'asap', 'u'
+3. phrased as a question ('is it possible to…', 'how do I get…', 'can this be…') although they want the desk to actually do it for them
+
+---
+[
+"HELLO - I need help urgently please. My agent code is 1004782 and from this morning I'm completely locked out of the Leads section in our CRM. Every time I click on 'My Leads' it throws up an error saying 'Insufficient Privileges - Contact Admin'. This is so frustrating - my branch manager Mr. Iyer is waiting for my daily lead report and the team review is at 3 PM sharp today. I've got around 25 leads pending follow-up that I can't even see. Can someone on ops please re-activate my lead access immediately? I've already missed one customer callback because of this and can't afford another.",
+"hi pls look into this asap - my agent code is AG22341 nd my crm leads r nt loading frm morning. whn i tap d leads tab it just spins nd shows blank page. i cleared cache, restarted laptop, tried frm browser also same issue. hv a list of 9 leads dt campaign team pushed 2 me yest n i hv 2 start dialing tday itself. can u pls reactivate my lead view access rgt now, also is der any alternate link 2 reach leads module till den? thx",
+"Hi team, is it possible for you to restore lead access on my CRM profile today itself? My agent code is SBI-LIFE-AG-9981 and since 9 AM the Leads module is greyed out on my dashboard - I can see other modules like policies and customers fine but leads just won't open when I click. My reporting manager has asked for an updated lead funnel by EOD and I've got 14 pending leads that I need to update the status on. Can you please reset the leads permissions on my ID and message me once it's done? Would really appreciate a quick turnaround on this."]

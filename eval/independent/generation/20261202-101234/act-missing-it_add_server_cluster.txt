@@ -1,0 +1,9 @@
+Write 3 different messages.
+Each message asks the desk to actually DO something for the sender under the service-desk topic 'Add server to cluster' (IT). The desk needs: cluster, environment, reason. Each message must leave out at least one of those completely (do not hint at it), and should vary which one is left out.
+Use exactly one style per message, in this order:
+1. anxious or frustrated, mentions a deadline or a manager waiting
+2. written on a phone: no capitals, abbreviations like 'pls', 'asap', 'u'
+3. phrased as a question ('is it possible to…', 'how do I get…', 'can this be…') although they want the desk to actually do it for them
+
+---
+["Hi, I'm really stuck here — my manager Vinod is waiting on me to get a new server provisioned in the PROD environment before today's 5 PM deployment cutover for Agent Code 4421. The current setup is completely overwhelmed with Diwali campaign traffic on iQuote. Please, can someone from your team action this immediately? I've been chasing this since morning and I'm worried we'll miss the cutover window!", "need a server added to the claims-uat cluster asap pls. current node keeps choking whenever qa runs the annuity test suite, n we cant validate the new module b4 tomorrows sign-off. thx", "Hi team, can a new node be added to the dev cluster in our staging environment next week? How do I get this request actioned by your team directly — should I just raise a ticket or is there a faster route to push it through?"]

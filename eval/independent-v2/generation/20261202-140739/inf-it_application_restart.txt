@@ -1,0 +1,9 @@
+Write 3 different messages.
+Each message only asks for INFORMATION about the service-desk topic 'Application restart' (IT): how it works, how long it takes, who approves it, what an error means, what the rules are. The sender does not want anything done yet.
+Use exactly one style per message, in this order:
+1. opens with a greeting or 'hi team', then gets to the point
+2. anxious or frustrated, mentions a deadline or a manager waiting
+3. written on a phone: no capitals, abbreviations like 'pls', 'asap', 'u'
+
+---
+["Hi team, quick question before I raise anything formal — can you explain how the iServe agent portal restart process works on your end? Like, who actually has to approve it, is there a standard downtime window, and roughly how long does a soft restart usually take? One of our branch users in Pune has reported login hangs on policy query screens and I want to understand the mechanics before suggesting next steps to my TL.", "Guys I'm really stuck here — Mrs. Kapoor (our regional manager) is on a Teams call with me right now and she wants to know why Claims360 is not responding on agent terminal 12. I haven't opened any ticket yet, I just need to UNDERSTAND first: does restarting the app need sign-off from IT head, will any in-progress claim entries get wiped out (we have claim ref CLM/2024/77891 half-entered), and what kind of restart actually fixes this kind of freeze? Pls reply fast, call at 11:30 AM sharp.", "hi need some info on the policy issuance app restart process - our desktop app sushrut has been acting up since morning n i havent filed a ticket yet. can u tell me how long a restart usually takes, does it need approval from the ops team or can branch users trigger it themselves, n if i see an error like 'service unavailable' during restart what does that actually mean? also is there a cutoff time after which restart is not allowed? agent code 44219 if that helps. thx"]

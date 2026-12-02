@@ -19,21 +19,27 @@ didn't ask for (docs/plan-days-4-5.md).
 Scores are the top *dense* similarity, never a fused RRF score (invariant #1).
 """
 
+import logging
 import time
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from typing import Protocol
 
 from querydesk.core.config import settings
+from querydesk.core.errors import LLMError
 from querydesk.models.schemas import Decision, ResolutionType
 from querydesk.services import catalog
 from querydesk.services.catalog import Approval, Category
+from querydesk.services.decision import rune
 from querydesk.services.decision.extraction import Extraction, extract_fields
 from querydesk.services.decision.rules import DecisionRules, load_rules
 from querydesk.services.decision.signals import Intent
 from querydesk.services.routing.router import RouterResult
 
+log = logging.getLogger(__name__)
+
 Extractor = Callable[[str, Category], Awaitable[Extraction]]
+Classifier = Callable[[str], Awaitable[rune.RuneVerdict]]
 
 
 @dataclass
@@ -43,6 +49,18 @@ class DecisionInput:
     has_hits: bool
     router: RouterResult
     intent: Intent
+    # What engine.prefetch() returned for this query, started before embedding
+    # so a model classifier runs alongside search instead of after it.
+    prefetched: "Prefetched | None" = None
+
+
+@dataclass
+class Prefetched:
+    """A classifier call made ahead of decide(): its verdict or its error, and its time."""
+
+    verdict: rune.RuneVerdict | None
+    error: LLMError | None
+    ms: float
 
 
 @dataclass
@@ -59,10 +77,20 @@ class DecisionOutput:
     overrides: list[str] = field(default_factory=list)
     extraction_ok: bool | None = None
     extraction_ms: float | None = None
+    # A model classifier's verdict (RuneEngine), and how long it took.
+    classifier: dict | None = None
+    classifier_ms: float | None = None
 
 
 class DecisionEngine(Protocol):
     name: str
+    # True when the engine's own classifier decides status questions, so the
+    # pipeline must not short-circuit them with the rule signals first.
+    decides_status: bool
+
+    async def prefetch(self, query: str) -> Prefetched | None:
+        """Work that needs only the query, started before embedding. Never raises."""
+        ...
 
     async def decide(self, inp: DecisionInput) -> DecisionOutput: ...
 
@@ -80,10 +108,14 @@ _SR_PATH = {Decision.RAISE_SR, Decision.COLLECT_DETAILS}
 
 class RuleEngine:
     name = "rules"
+    decides_status = False
 
     def __init__(self, extractor: Extractor = extract_fields, rules: DecisionRules | None = None):
         self._extract = extractor
         self._rules = rules if rules is not None else load_rules()
+
+    async def prefetch(self, query: str) -> Prefetched | None:
+        return None  # the rule signals are microseconds; nothing to start early
 
     async def decide(self, inp: DecisionInput) -> DecisionOutput:
         out = await self._first_match(inp)
@@ -173,7 +205,77 @@ class RuleEngine:
         return out
 
 
-def get_engine() -> DecisionEngine:
-    if settings.decision_engine == "rules":
+class RuneEngine(RuleEngine):
+    """
+    The same rules, with rune (Fireworks' System One router) deciding intent
+    and category in place of signals.classify() and the embedding router:
+
+      rune says status       -> STATUS_LOOKUP (rule 1)
+      rune says out_of_scope -> ESCALATE (rule 5), whatever retrieval scored
+      otherwise              -> rules 2-5 with rune's intent and category,
+                                then rule 6
+
+    Retrieval's dense score still gates answers (invariant #1). If rune fails,
+    the message is decided by the rule engine's own signals, with an override
+    saying so: a classifier outage never fails a message.
+    """
+
+    name = "rune"
+    decides_status = True
+
+    def __init__(
+        self,
+        extractor: Extractor = extract_fields,
+        rules: DecisionRules | None = None,
+        classifier: Classifier = rune.classify,
+    ):
+        super().__init__(extractor, rules)
+        self._classify = classifier
+
+    async def prefetch(self, query: str) -> Prefetched:
+        start = time.perf_counter()
+        try:
+            verdict, error = await self._classify(query), None
+        except LLMError as e:
+            verdict, error = None, e
+        return Prefetched(verdict, error, round((time.perf_counter() - start) * 1000, 1))
+
+    async def decide(self, inp: DecisionInput) -> DecisionOutput:
+        pre = inp.prefetched or await self.prefetch(inp.query)
+        verdict, classifier_ms = pre.verdict, pre.ms
+        if verdict is None:
+            log.warning("rune unavailable, deciding with rules: %s", pre.error)
+            out = await RuleEngine.decide(self, inp)
+            out.overrides.append("rune_unavailable: decided by rules")
+            out.classifier_ms = classifier_ms
+            return out
+
+        if verdict.intent == "out_of_scope":
+            out = DecisionOutput(Decision.ESCALATE, ResolutionType.MANUAL_ESCALATION, 5, self.name)
+            out.overrides.append("rune: out_of_scope")
+        else:
+            routed = RouterResult(
+                top_two=inp.router.top_two,
+                category_id=verdict.category_id,
+                confident=verdict.category_id is not None,
+            )
+            ruled = DecisionInput(
+                query=inp.query,
+                top_dense_score=inp.top_dense_score,
+                has_hits=inp.has_hits,
+                router=routed,
+                intent=verdict.as_intent(),
+            )
+            out = self._tighten(await self._first_match(ruled))
+        out.classifier = verdict.summary()
+        out.classifier_ms = classifier_ms
+        return out
+
+
+def get_engine(name: str | None = None) -> DecisionEngine:
+    name = name or settings.decision_engine
+    if name == "rules":
         return RuleEngine()
-    raise ValueError(f"Unknown decision_engine {settings.decision_engine!r} (expected 'rules')")
+    if name == "rune":
+        return RuneEngine()
+    raise ValueError(f"Unknown decision_engine {name!r} (expected 'rules' or 'rune')")

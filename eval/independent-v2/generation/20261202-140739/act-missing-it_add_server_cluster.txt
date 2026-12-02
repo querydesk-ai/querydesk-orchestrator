@@ -1,0 +1,9 @@
+Write 3 different messages.
+Each message asks the desk to actually DO something for the sender under the service-desk topic 'Add server to cluster' (IT). The desk needs: cluster, environment, reason. Each message must leave out at least one of those completely (do not hint at it), and should vary which one is left out.
+Use exactly one style per message, in this order:
+1. Hinglish: Hindi words in Latin script mixed with English, chat style
+2. polite and formal, 2-3 sentences that give some background first
+3. long and rambling, 4-5 sentences, the key point buried in the middle
+
+---
+["bhaiya please ek naya server add kar do humare prod environment mein, testing ka load bahut badh gaya hai. Friday ko release deadline hai aur tab tak sab kuch ready hona chahiye. Server already ready hai humare side se, bas add kar do please jaldi.","Hello team, we have been running our policy issuance application on the existing infrastructure for the past month and have observed noticeable performance degradation during peak business hours. Could you please add a new server to the cluster to help handle the load on the application? Please let me know if any approvals are needed from my end, and I will be happy to coordinate with the relevant teams.","Hi, I wanted to reach out regarding an item that has been pending on the infrastructure team's backlog for quite some time now. The agents in our Bangalore region have been raising concerns about the agent portal's slow response times, especially during the morning login window when everyone logs in around 9 AM. So if you could please add a new server to the UAT cluster and the prod environment, that would really help us move forward on this. The agent code for reference is AG-4421, and the application in question is PolicyPro which we use for our term insurance product line. Please let me know once the addition is complete so I can update the regional managers, thanks!"]

@@ -1,0 +1,9 @@
+Write 3 different messages.
+Each message only asks for INFORMATION about the service-desk topic 'Add server to cluster' (IT): how it works, how long it takes, who approves it, what an error means, what the rules are. The sender does not want anything done yet.
+Use exactly one style per message, in this order:
+1. written on a phone: no capitals, abbreviations like 'pls', 'asap', 'u'
+2. asks how something works without a question mark
+3. starts with 'I need to know' or 'tell me', so it reads like a request but only asks for information
+
+---
+["hi need some info pls... hw long does it take to add a server to our cluster n who needs to approve it. we got a new node rdy for the claims portal prod env. not asking u to do anything just want to understand the process. thx", "Would like to understand how adding a new server to our underwriting cluster works in detail. Need to know the steps involved, who signs off on it, what configuration changes are needed, and whether it requires any planned downtime", "I need to know what the standard turnaround time is for adding a server to the UAT cluster, who approves it, and what the error message 'node validation failed' typically means. We may need to do this soon but not requesting action yet"]

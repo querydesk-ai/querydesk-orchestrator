@@ -1,0 +1,13 @@
+Write 3 different messages.
+Each message only asks for INFORMATION about the service-desk topic 'Application restart' (IT): how it works, how long it takes, who approves it, what an error means, what the rules are. The sender does not want anything done yet.
+Use exactly one style per message, in this order:
+1. terse, all lowercase, a couple of typos, little punctuation
+2. Hinglish: Hindi words in Latin script mixed with English, chat style
+3. polite and formal, 2-3 sentences that give some background first
+
+---
+["yo need quick info on app restart - if i restart the pos module how long it usually takes? and do we need to raise ticket or someone approves it first? saw some error msg yesterday wanted to understand bfr raising request",
+
+"bhai ek doubt hai - claims portal restart karne ka actual process kya hota hai? matlab kitna time lagta hai aur approval kis se lena padega? kal ek agent ne bola tha 15-20 min lag jata hai but mujhe confirm nahi hua, aur agar error aaye to wo kya mean karta hai?",
+
+"Dear Team, I am writing to seek clarification regarding the application restart procedure for our policy administration system. Could you kindly advise on the standard turnaround time, the approval hierarchy involved before a restart can be initiated, and the meaning of common error codes that may appear during the process? This information will help me guide our branch agents appropriately when they raise such queries."]

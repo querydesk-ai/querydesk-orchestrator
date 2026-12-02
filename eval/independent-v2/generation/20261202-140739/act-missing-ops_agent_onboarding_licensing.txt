@@ -1,0 +1,13 @@
+Write 3 different messages.
+Each message asks the desk to actually DO something for the sender under the service-desk topic 'Agent onboarding / licensing' (Ops). The desk needs: agent name, license number, region. Each message must leave out at least one of those completely (do not hint at it), and should vary which one is left out.
+Use exactly one style per message, in this order:
+1. anxious or frustrated, mentions a deadline or a manager waiting
+2. written on a phone: no capitals, abbreviations like 'pls', 'asap', 'u'
+3. phrased as a question ('is it possible to…', 'how do I get…', 'can this be…') although they want the desk to actually do it for them
+
+---
+[
+"Hi, this is really urgent — I've been stuck on an agent onboarding on the iPartner portal since morning and I'm losing it. The new agent's name is Rohit Verma and I have his IRDAI license number with me, but the portal keeps throwing errors and I can't push it through. My regional manager is on my head for a status update and the agent is supposed to start issuing policies from Monday. Can someone from Ops please just complete this for me? I've already wasted half my day on this.",
+"hi ops pls need urgent help with agent onboarding today. i hv the irdaai license no and the region ready. can u pls complete the remaining fields and activate the agent on ipartner? mgr is chasing me every hr pls asap thx",
+"Is it possible for someone from the Ops team to complete the onboarding for our new agent Ramesh Iyer (South zone) on the iPartner portal today? KYC is done, training is done and everything else is in place — I just can't seem to push it through myself. Can you please pick this up and get the agent activated by EOD? My manager wants an update before end of day."
+]

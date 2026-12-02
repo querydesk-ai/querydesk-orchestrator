@@ -1,0 +1,13 @@
+Write 3 different messages.
+Each message only asks for INFORMATION about the service-desk topic 'UAT extension past 9 PM' (IT): how it works, how long it takes, who approves it, what an error means, what the rules are. The sender does not want anything done yet.
+Use exactly one style per message, in this order:
+1. uses internal jargon and abbreviations, very short
+2. opens with a greeting or 'hi team', then gets to the point
+3. anxious or frustrated, mentions a deadline or a manager waiting
+
+---
+["Need info on UAT cut-off extn post 9 PM for iClaim staging env. Who's the approving authority (QA lead or CISO desk)? What's the typical SLA for sign-off and is there a specific CR ticket type to raise? Just want clarity, no action needed yet.",
+
+"Hi team, could you share the process for requesting a UAT extension past 9 PM? We're testing the new e-Term plan changes on iServ and based on past experience might need extra hours. Need to know the approval matrix, turnaround time and any rules around logging it. Thanks!",
+
+"Urgent help pls - my senior manager Rajeev is waiting on this. We need to understand the policy for UAT window extension beyond 9 PM for the POS revival module on LIMS. Compliance deadline is tomorrow EOD and I have no clue who approves these or how long approval takes. Can someone explain the rules ASAP?"]

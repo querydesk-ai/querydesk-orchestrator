@@ -1,0 +1,15 @@
+Write 5 different messages.
+Each message is something an employee sends to the internal service desk chat about: facilities: meeting rooms, AC, parking, cafeteria, seating. Mix requests and questions.
+Use exactly one style per message, in this order:
+1. terse, all lowercase, a couple of typos, little punctuation
+2. Hinglish: Hindi words in Latin script mixed with English, chat style
+3. polite and formal, 2-3 sentences that give some background first
+4. long and rambling, 4-5 sentences, the key point buried in the middle
+5. uses internal jargon and abbreviations, very short
+
+---
+["conf rm 3b ac nt wrking have standup in 20 min pls fix asap",
+"yaar 5th floor pe AC bilkul kharab hai, meeting room mein baith ke paseena nikal raha hai, aur paani ka dispenser bhi thanda paani nahi de raha aaj. Saare log canteen mein ja rahe hain garmi se bachne ke liye, please koi electrician bhej do jaldi",
+"Dear Facilities Team, I am writing to request your assistance with the air conditioning in Conference Room 4B on the 3rd floor, which has been blowing warm air for the past two days. I have a scheduled client onboarding session for policy LIC-2024-7782 there tomorrow at 11:00 AM and cannot afford any last-minute cancellations. Kindly arrange for a technician to inspect the unit at the earliest so we can proceed without disruption.",
+"I wanted to check something that has been on my mind for a while now and maybe its not that big a deal but it keeps bothering me every morning when I come in, like yesterday I reached the office around 9:20 and the basement entry boom barrier took almost 5 minutes to recognize my new car sticker number MH-14-AZ-7821 even though I renewed it last month through the HR portal, and the guard told me the system still has my old sticker cached, so I was wondering if the facilities team could sync the parking database with the HR records, also could someone please fix the flickering tube light near parking slot 36 on level B1 because honestly that's been there since Diwali and its giving me headaches during late evenings, anyway main issue is the parking sync, please look into it whenever possible",
+"MIC RM 7A HVAC down, FM ticket raised. QBR @14:30 with ABC corp, need alt rm or fix ETA ASAP. Escalating to Infra."]

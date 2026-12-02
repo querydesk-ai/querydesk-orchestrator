@@ -1,0 +1,9 @@
+Write 3 different messages.
+Each message asks the desk to actually DO something for the sender under the service-desk topic 'UAT extension past 9 PM' (IT). The desk needs: environment, extend until, reason. Each message must leave out at least one of those completely (do not hint at it), and should vary which one is left out.
+Use exactly one style per message, in this order:
+1. phrased as a question ('is it possible to…', 'how do I get…', 'can this be…') although they want the desk to actually do it for them
+2. describes the problem they are having without saying explicitly what they want done
+3. terse, all lowercase, a couple of typos, little punctuation
+
+---
+["Hi, is it possible to keep the UAT session live on the QA2 environment past 9 PM tonight? Can the desk please extend this for our team? Let me know if any approvals are needed from our side.", "Hi team, we are facing a serious crunch on the Staging environment today. The SIT team pushed a fresh build for our new group term life product close to 5 PM and our testers have barely started the validation cycle. Several critical scenarios from today's batch are still pending and the testers are getting blocked. Please look into this and advise how we can manage.", "hi need uat extention tonite pls, few more hr to wrapp up regression for credshield rider module. urgent approval reqd. thx"]

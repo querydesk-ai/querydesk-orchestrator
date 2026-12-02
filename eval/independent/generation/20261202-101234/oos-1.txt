@@ -1,0 +1,11 @@
+Write 5 different messages.
+Each message is something an employee sends to the internal service desk chat about: HR matters: leave, salary, payslips, appraisal, reimbursement, ID cards. Mix requests and questions.
+Use exactly one style per message, in this order:
+1. anxious or frustrated, mentions a deadline or a manager waiting
+2. written on a phone: no capitals, abbreviations like 'pls', 'asap', 'u'
+3. terse, all lowercase, a couple of typos, little punctuation
+4. Hinglish: Hindi words in Latin script mixed with English, chat style
+5. polite and formal, 2-3 sentences that give some background first
+
+---
+["Hi, I have a real emergency here. My home loan approval requires my last 3 months payslips urgently and the bank officer told me everything has to be submitted by EOD today. I've been trying to login to the HR portal since morning but it keeps throwing 'session expired' even after I reset my password twice. My manager Mr. Sharma called once already asking for the update and I literally have nothing to show him. Please escalate this on priority, I'm completely stuck with the deadline.", "hlo pls help i applied for 4 days cl from 18th to 21st oct for my cousin wedding but maanager hasnt approved yet its been 2 days i need to book train tkts tmrw itself pls check asap thx", "my id card chip not wrking since mon tried tapping many tyms at main gate security stopped me ystrdy need replacmnt card fast kitne din me ayega new one", "ji mujhe apni october ki salary slip chahiye urgently, kyunki meri beti ki school fees ka payment karna hai aur last date aa rahi hai next week tak. HR portal pe login karke download karne ki koshish ki but slip open hi nahi ho rahi, bas blank page aa raha hai bar bar. Kya aap ek baar check kar sakte ho please, mera loan installment bhi isi se jaana hai.", "I had raised a reimbursement claim of Rs. 4,850 for client travel expenses incurred during my Mumbai field visit in August (reference RM/2024/0892). The claim was approved by my reporting manager and the finance team on 12th September, however the credited amount is yet to reflect in my salary account. I would request you to kindly look into the disbursement status and provide me with an update at the earliest convenience. Thank you."]

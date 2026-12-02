@@ -252,3 +252,28 @@ async def test_follow_up_prompt_separates_context_from_the_reply():
     assert "Their reply: till 11 PM" in prompt
     assert "We asked them for: extend_until" in prompt
     assert '"reason": "release testing"' in prompt
+
+
+@pytest.mark.anyio
+@respx.mock
+async def test_extraction_uses_its_own_budget_and_reasoning_setting(monkeypatch):
+    monkeypatch.setattr(settings, "extraction_max_tokens", 777)
+    monkeypatch.setattr(settings, "extraction_reasoning_effort", "none")
+    route = _reply('{"application": null, "environment": null}')
+
+    await extraction.extract_fields("app is frozen pls restart", RESTART)
+
+    body = json.loads(route.calls.last.request.content)
+    assert body["max_tokens"] == 777
+    assert body["reasoning_effort"] == "none"
+
+
+@pytest.mark.anyio
+@respx.mock
+async def test_no_reasoning_effort_leaves_the_models_default(monkeypatch):
+    monkeypatch.setattr(settings, "extraction_reasoning_effort", None)
+    route = _reply('{"application": null, "environment": null}')
+
+    await extraction.extract_fields("app is frozen pls restart", RESTART)
+
+    assert "reasoning_effort" not in json.loads(route.calls.last.request.content)

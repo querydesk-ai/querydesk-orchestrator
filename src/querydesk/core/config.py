@@ -105,6 +105,15 @@ class Settings(BaseSettings):
     chat_max_tokens: int = 1024
     chat_temperature: float = 0.2
 
+    # Field extraction (SR path) has its own settings: on long messages the
+    # model's default reasoning used up all 1024 tokens and returned nothing.
+    # Measured with scripts/extraction_eval.py on 89 action rows (2026-12-02):
+    # reasoning "none" agreed with the labels 94% (default 91%), never failed
+    # (default: 2), p50 2.2 s vs 2.8 s. docs/eval-independent.md.
+    # None = the model's default reasoning.
+    extraction_max_tokens: int = 1024
+    extraction_reasoning_effort: str | None = "none"
+
     # HTTP timeouts (seconds). The chat call sits on the synchronous /chat path,
     # so keep it close to the latency budget; embedding is longer because
     # ingestion sends large batches.
@@ -136,8 +145,19 @@ class Settings(BaseSettings):
     router_tie_break_enabled: bool = False
 
     # --- Decision layer (PRD Day 4) --------------------------------------
-    # Which DecisionEngine runs: "rules" now; "jev" arrives on Day 5.
+    # Which DecisionEngine runs: "rules" (default) or "rune" (Fireworks' rune
+    # router decides intent + category; on trial, docs/eval-independent.md).
     decision_engine: str = "rules"
+
+    # --- rune (Fireworks System One router) -------------------------------
+    # Served only on /v1/systemone; ~1.7-3 s per call when probed 2026-12-02.
+    rune_model: str = "accounts/fireworks/routers/rune"
+    rune_timeout_s: float = 15.0
+    # rune's category pick only counts when its probability reaches this, else
+    # the message is treated as unroutable (like router_min_score). Calibrated
+    # by scripts/rune_calibrate.py on the original set (2026-12-02, run
+    # 20261202-112127): the highest value keeping 98% of correct action routes.
+    rune_min_category_prob: float = 0.86
 
     # --- Ticketing service -------------------------------------------------
     # The Spring Boot ticketing service. Until it is deployed, run the stand-in:

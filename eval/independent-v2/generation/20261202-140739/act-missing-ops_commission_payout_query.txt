@@ -1,0 +1,9 @@
+Write 3 different messages.
+Each message asks the desk to actually DO something for the sender under the service-desk topic 'Commission / payout query' (Ops). The desk needs: agent code, month. Each message must leave out at least one of those completely (do not hint at it), and should vary which one is left out.
+Use exactly one style per message, in this order:
+1. long and rambling, 4-5 sentences, the key point buried in the middle
+2. uses internal jargon and abbreviations, very short
+3. opens with a greeting or 'hi team', then gets to the point
+
+---
+["Hi, I've been chasing this for a while now and it's really frustrating because I keep getting different answers from different people in the team. So basically what happened is my recent policies closed and I was told my payout would reflect those but when I checked the portal it didn't look right at all. Could someone from ops please pull up my commission statement and tell me what's going on with my numbers - my agent code is AG-44782 if that helps. I really need to sort this out before the next disbursement cycle because my reconciliation is completely off and my manager has been asking about it.", "MOP Sep-25 payout recon - PRIME-LIFE term book, NB+ren mix skewed. RWAM off vs my ledger snapshot. Pls pull & revert.", "Hi team, hope you're all doing well. Quick request - could you please pull my commission payout details for the recent cycle and share the breakdown? There's a discrepancy I want to understand and I need this resolved urgently. My agent code is AG-22904. Thanks a lot!"]

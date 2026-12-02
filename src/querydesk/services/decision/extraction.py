@@ -21,6 +21,7 @@ import logging
 import re
 from dataclasses import dataclass, field
 
+from querydesk.core.config import settings
 from querydesk.services.catalog import Category
 from querydesk.services.llm.fireworks import FireworksError, chat_completion
 
@@ -124,7 +125,10 @@ async def _extract(prompt: str, category: Category, ground_in: str | None = None
     required = category.required_fields
     try:
         reply = await chat_completion(
-            messages=[{"role": "user", "content": prompt}], temperature=0.0
+            messages=[{"role": "user", "content": prompt}],
+            temperature=0.0,
+            max_tokens=settings.extraction_max_tokens,
+            reasoning_effort=settings.extraction_reasoning_effort,
         )
     except FireworksError as e:
         logger.warning("Field extraction failed for %s: %s", category.id, e)

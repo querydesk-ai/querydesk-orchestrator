@@ -1,0 +1,15 @@
+Write 3 different messages.
+Each message asks the desk to actually DO something for the sender under the service-desk topic 'DNS / firewall change' (IT). The message must clearly state values for every one of: change type, target, environment, reason.
+Use exactly one style per message, in this order:
+1. Hinglish: Hindi words in Latin script mixed with English, chat style
+2. polite and formal, 2-3 sentences that give some background first
+3. long and rambling, 4-5 sentences, the key point buried in the middle
+
+---
+```json
+[
+  "Yaar ek urgent kaam hai - humein CRM Connect app ka DNS entry change karna hai Production environment mein, naya IP 10.112.45.67 hai jo DR setup ke liye configure kiya hai. ICICI Lombard claim API integration ke liye ye zaroori hai kyunki kal se traffic is new IP pe divert hona shuru hoga. Please aaj hi kar do nahi toh claim submissions break ho jayenge.",
+  "Recently, our claims team has been facing intermittent connectivity issues while accessing the TPA Gateway (https://tpa.gateway.life) from the claims processing workstations, and our internal network team has identified that the Production firewall is blocking outbound HTTPS traffic on port 8443 for the TPA domain. Could you kindly open port 8443 (TCP) for the TPA Gateway URL in the Production environment to restore connectivity? The change is required to support the scheduled batch upload process with our TPA partner on 20th January.",
+  "Hi, I wanted to discuss something about our agent portal because last week we had a review meeting with the regional sales team in Pune and they raised concerns about slow loading times when agents access it from branch offices in tier-2 cities. Our infra team did some analysis and feels the current hosting provider setup is causing latency for those branches, so we have finalized a migration to a new CDN provider starting next week. The main thing is we need you to whitelist the new IP range 203.45.112.0/24 for agentportal.lifeinsure.com in the Production firewall and also update the DNS A-record to point to the new IP, because some branch offices in Nashik and Indore have already started reporting 504 gateway timeout errors during policy issuance."
+]
+```

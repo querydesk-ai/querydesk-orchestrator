@@ -1,0 +1,9 @@
+Write 3 different messages.
+Each message only asks for INFORMATION about the service-desk topic 'Policy endorsement' (Ops): how it works, how long it takes, who approves it, what an error means, what the rules are. The sender does not want anything done yet.
+Use exactly one style per message, in this order:
+1. terse, all lowercase, a couple of typos, little punctuation
+2. Hinglish: Hindi words in Latin script mixed with English, chat style
+3. polite and formal, 2-3 sentences that give some background first
+
+---
+["hey quick q on policy endorsement - policy POL/2024/7834 agent code AG4471. how long does address change endorsement usually take n who approves it? getting some error on pos portal for last 2 dys, want to know what it means before i push it again", "Bhai ek info chahiye thi endorsement ke baare mein. Ek request pending hai policy P-2023-9087 ke liye, nominee addition ka tha, submit kiya tha iServ portal pe 12 Jan ko. Approval actually kaun karta hai isme aur kitne din ka SLA hota hai? Status abhi tak \"pending with ops\" dikha raha hai, samajh nahi aa raha kahan atak gaya hai", "Dear Team, I have a query regarding the policy endorsement process for one of our customers. The endorsement request for policy number LIC/2024/5567 (a change in sum assured rider) was raised through the agent portal on 18th January and has been pending at the operations queue since then. Could you please advise on the standard turnaround time, the approval hierarchy, and the documentation typically required for such requests? I would like to understand the process better before escalating the matter to the customer."]

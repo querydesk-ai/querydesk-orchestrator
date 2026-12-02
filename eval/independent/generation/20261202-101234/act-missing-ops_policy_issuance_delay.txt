@@ -1,0 +1,9 @@
+Write 3 different messages.
+Each message asks the desk to actually DO something for the sender under the service-desk topic 'Policy issuance delay' (Ops). The desk needs: policy or proposal number. Each message must leave out at least one of those completely (do not hint at it), and should vary which one is left out.
+Use exactly one style per message, in this order:
+1. opens with a greeting or 'hi team', then gets to the point
+2. anxious or frustrated, mentions a deadline or a manager waiting
+3. written on a phone: no capitals, abbreviations like 'pls', 'asap', 'u'
+
+---
+["Hi team, could you please look into proposal number P/2024-25/008923? It's been in 'pending issuance' status since 15th Oct even though medical and underwriting are both cleared and the premium was received on 17th. Customer Mr. Anand Krishnan keeps calling daily for status update. Let me know what's blocking this. Thanks, Priya - Kottayam branch.", "Need urgent help - my manager is on my case about this and I've got an SLA breach warning!! Policy number IND/2024-25/4567210 has been showing 'issuance pending' for 6 days now, the customer's father passed away last week and the nominee needs the policy document urgently to file claim. RM is asking for an update by today EOD or it goes to zonal review. Please tell me what's blocking or push it through!!", "hi team pls help asap my case is stuck in issuance fr 4 days now, premium received thru debit card on 16th oct, customer calling me evry 2 hrs very upset, cant figure out wht the issue is no error msg showing in my login. can u check backend n push thru by eod? my TL will catch me in morning standup tmrw fr sure. plz urgent"]

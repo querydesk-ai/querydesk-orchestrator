@@ -1,0 +1,9 @@
+Write 3 different messages.
+Each message asks the desk to actually DO something for the sender under the service-desk topic 'Policy endorsement' (Ops). The desk needs: policy number, field, new value. Each message must leave out at least one of those completely (do not hint at it), and should vary which one is left out.
+Use exactly one style per message, in this order:
+1. uses internal jargon and abbreviations, very short
+2. opens with a greeting or 'hi team', then gets to the point
+3. anxious or frustrated, mentions a deadline or a manager waiting
+
+---
+["Pls do endt on pty LIC88221133 - DOB corr reqd. Cust has proof, pls initiate in sys.", "Hi team, can someone please process a nominee change endorsement today? Customer wants Priya Sharma as 100% nominee. Need it in system ASAP. Thanks!", "URGENT pls!! My RM Mr. Sharma is on my case, customer is furious and threatening to escalate to IRDA if not fixed TODAY. Policy LIC55443322 - need endorsement processed by EOD no matter what, been chasing since morning. New val is 22/05/2024 - pls update & confirm IMMEDIATELY!!"]

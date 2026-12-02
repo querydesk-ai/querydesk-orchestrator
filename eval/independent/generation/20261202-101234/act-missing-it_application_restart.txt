@@ -1,0 +1,13 @@
+Write 3 different messages.
+Each message asks the desk to actually DO something for the sender under the service-desk topic 'Application restart' (IT). The desk needs: application, environment. Each message must leave out at least one of those completely (do not hint at it), and should vary which one is left out.
+Use exactly one style per message, in this order:
+1. describes the problem they are having without saying explicitly what they want done
+2. terse, all lowercase, a couple of typos, little punctuation
+3. Hinglish: Hindi words in Latin script mixed with English, chat style
+
+---
+[
+"Hi Team, I've been stuck on something strange since morning with the CRM application every time I try to open a customer policy file or pull up a renewal quote, it just freezes and then throws a 'not responding' popup. I have around 12 renewals pending for branch 0451 today (agent code AG-78231) and I can't move ahead with any of them. I've already tried clearing cache, restarting my own laptop, and logging out-in twice but the issue keeps coming back. A policyholder Mr. Iyer is also coming in at 2 PM for his LIC 882341 endorsement so this is getting tight. Please have someone look into this on priority. Thanks, Ramesh Khanna",
+"hey prod env is actin up since 1030am gettin 503 on everything cant open anythin workin on pendng claims for today pls get it back up asap no time to waste",
+"Bhai ek bahut bada issue aa rahi hai subah se, claims portal bilkul hung ho gaya hai. Koi bhi policy open karne jaata hu to 'session expired' ya phir 'internal server error' aa jaata hai, Maine logout-login bhi kiya tab bhi same problem. Pending hai aaj P/2024/55678 ka endorsement aur P/2024/77220 ka claim intimation - customer ko shaam tak update dena hai. Koi please jaldi se check kar do, manager ne bhi poocha tha kya hua. Thanks - Sneha, Mumbai Zone 2 branch"
+]

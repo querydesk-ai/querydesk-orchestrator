@@ -1,0 +1,11 @@
+Write 5 different messages.
+Each message is something an employee sends to the internal service desk chat about: facilities: meeting rooms, AC, parking, cafeteria, seating. Mix requests and questions.
+Use exactly one style per message, in this order:
+1. opens with a greeting or 'hi team', then gets to the point
+2. anxious or frustrated, mentions a deadline or a manager waiting
+3. written on a phone: no capitals, abbreviations like 'pls', 'asap', 'u'
+4. terse, all lowercase, a couple of typos, little punctuation
+5. Hinglish: Hindi words in Latin script mixed with English, chat style
+
+---
+["Hi team, the AC in the Pune-3 meeting room on the 5th floor is blowing warm air since yesterday afternoon. We have a client onboarding session at 11 AM today (policy no. LIC/2024/CRM/0088 walk-in from Pune region). Could someone from facilities please check before the client arrives? Thanks.","I'm really stressed here - the Hyderabad-1 boardroom projector has stopped working and I have the regional claims review in 20 minutes. AGM sir is already on his way up from the 7th floor and 4 branch managers are dialling in. Please send the AV team immediately, I can't have senior management waiting in a dark room.","hi pls help the ac on 3rd floor east wing is not working since morning whole floor is sweating. also parking gate sensor at basement 2 is not reading my emp id card properly, took 5 attempts to get in today. can facility team come asap also coffee machine near reception is broken since 2 days","cafetaria menu today is same as last 3 days pls change. also seating in breakout area on 2nd flor has a broken chair near the window, someone will fall. also meeting room chennai-2 projector remote is missing, need a new one aranged","yaar canteen ka AC bhi kharab hai aur khana bhi theek se garam nahi mil raha aaj. Meeting thi Delhi-2 conference hall mein, wahan projector remote gayab hai kahin bhi. Parking mein basement ki light bhi flickering ho rahi hai subah se. Koi facility wala bhej do jaldi se, training batch bhi kal se shuru ho raha hai naye logon ke liye"]

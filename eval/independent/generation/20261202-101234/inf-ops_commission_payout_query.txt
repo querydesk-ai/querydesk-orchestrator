@@ -1,0 +1,9 @@
+Write 3 different messages.
+Each message only asks for INFORMATION about the service-desk topic 'Commission / payout query' (Ops): how it works, how long it takes, who approves it, what an error means, what the rules are. The sender does not want anything done yet.
+Use exactly one style per message, in this order:
+1. starts with 'I need to know' or 'tell me', so it reads like a request but only asks for information
+2. terse, all lowercase, a couple of typos, little punctuation
+3. Hinglish: Hindi words in Latin script mixed with English, chat style
+
+---
+["I need to know how the commission payout cycle works for this quarter. Our agent Priya Sharma (code MH-3340) has about 12 policies booked through the iServe portal between 1 Oct and 15 Oct, and the branch manager is asking when the commission statement gets generated, who in regional Ops signs off on it before it goes to payroll, and roughly how many working days the whole process takes. Just looking for clarity on the workflow, nothing urgent to action right now.", "hey quick one - tell me wt the deal is with payout timing. agent code DL-8876 has a policy disb on 14 oct, its been like 2 weeks nd nothing showing in his commission ledger on the smartsales dashboard. also got an err msg crm-407 when i tried to pull his stmt yest. wht does that mean and whos the approver for delhi region payouts", "Yaar mujhe ye batana ki commission ka payout kaun approve karta hai aur process mein kitne din lagte hain. Hamare agent Rajesh Tiwari (code UP-1198) ne ek policy book ki hai number 7789-LIC-2024, 22 Oct ko issue hui thi. Operations team se mujhe sirf info chahiye - approval flow kya hai, clawback ke rules kya hote hain agar policy lapse ho jaye first year mein, aur AgentConnect portal pe status check karne ka sahi tareeka kya hai. Kuch karne ki zaroorat nahi abhi, bas samajhna hai."]
