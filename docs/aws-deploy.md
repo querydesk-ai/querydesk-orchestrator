@@ -1,12 +1,11 @@
 # Deploying the orchestrator to AWS (one EC2 box, Docker Compose, Caddy HTTPS)
 
-A first-timer runbook for a single EC2 instance running the api, worker, beat, Redis and (until the
-real ticketing service is deployed) the stand-in ticketing service, behind Caddy, which gets a
-Let's Encrypt certificate by itself. Qdrant Cloud, Neon and Fireworks stay external. For the
+A first-timer runbook for a single EC2 instance running the api, worker, beat, Redis and the
+ticketing service, behind Caddy, which gets a Let's Encrypt certificate by itself. Qdrant Cloud, Neon and Fireworks stay external. For the
 ticketing team's full-stack deploy see [docker.md](docker.md).
 
 ```
-Internet -> :443 Caddy -> api:8000     (worker, beat, redis, ticketing stand-in: internal only)
+Internet -> :443 Caddy -> api:8000     (worker, beat, redis: internal; ticketing: box loopback only)
 ```
 
 ## 0. Spend credits only
@@ -60,18 +59,20 @@ Create a free name at duckdns.org and point it at the Elastic IP. From your lapt
 cp .env.example .env && chmod 600 .env && nano .env
 ```
 
-Fill in `FIREWORKS_API_KEY`, `QDRANT_*`, `POSTGRES_DSN`, `WEBHOOK_SECRET`, `WHATSAPP_ID_SECRET`
+Fill in `FIREWORKS_API_KEY`, `QDRANT_*`, `POSTGRES_DSN`, `TICKETING_POSTGRES_DSN`,
+`TICKETING_APPROVER_PASSWORD`, `WEBHOOK_SECRET`, `WHATSAPP_ID_SECRET`
 (use the existing value to keep WhatsApp user ids), `META_*`, and `DOMAIN=<name>.duckdns.org`.
-`REDIS_URL` and `TICKETING_BASE_URL` are overridden by compose. If Neon or Qdrant has an IP
+`REDIS_URL`, `TICKETING_BASE_URL` and `TICKETING_WEBHOOK_URL` are overridden by compose. If Neon or Qdrant has an IP
 allowlist, add the Elastic IP. Never commit `.env` or paste it anywhere.
 
 ## 6. Start
 
 ```bash
-alias dc='docker compose -f compose.yaml -f compose.prod.yaml --profile stand-in'
+alias dc='docker compose -f compose.yaml -f compose.prod.yaml'
 dc build
 dc run --rm api python scripts/migrate.py --status   # look first
 dc run --rm api python scripts/migrate.py
+dc run --rm ticketing python scripts/migrate.py --service ticketing
 dc up -d
 dc ps && dc logs -f caddy api
 ```
@@ -82,8 +83,9 @@ The knowledge base is already indexed in Qdrant Cloud; don't run `ingest.py` unl
 
 - `curl https://<name>.duckdns.org/health` and `/health/ready` return 200.
 - Open the chat page, ask a KB question, and check the answer cites an article.
-- Ask for an action ("reset my VPN access"); an SR is raised. Approve it on the stand-in via an SSH
-  tunnel (`ssh -L 8081:localhost:8081 ...`, then http://localhost:8081/docs). The notification should
+- Ask for an action ("restart the claims app in UAT", then "yes"); an SR is raised. Approve it
+  on the approver page through an SSH tunnel (`ssh -L 8081:127.0.0.1:8081 ...`, then
+  http://localhost:8081/approve with `TICKETING_APPROVER_PASSWORD`). The notification should
   show up on the chat page within ~10 s.
 - `dc logs worker beat`: no Redis/auth errors, exactly one beat.
 - `curl http://<elastic-ip>:8000` from your laptop fails.

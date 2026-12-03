@@ -69,7 +69,7 @@ updates can find the chat.
    | `META_VERIFY_TOKEN` | Any random string. You enter it again in step 6. |
    | `WHATSAPP_ID_SECRET` | A random value. |
 
-5. **Start the stack and the tunnel:** `docker compose --profile stand-in --profile tunnel up -d`.
+5. **Start the stack and the tunnel:** `docker compose --profile tunnel up -d`.
    It needs `NGROK_AUTHTOKEN` and `NGROK_DOMAIN`. The URL stays the same across runs.
 6. **Set the webhook:** in **WhatsApp → Configuration → Webhook**, set the Callback URL to
    `https://<NGROK_DOMAIN>/webhooks/whatsapp` and the Verify token to `META_VERIFY_TOKEN`. Then
@@ -84,8 +84,8 @@ updates can find the chat.
 7. **From your phone, message the test number:**
    - `does a rolling restart cause downtime?` (a cited answer);
    - `restart the claims app in UAT, it's hung` (an SR number);
-   - move the SR along in the stand-in's Swagger (`http://localhost:8081/docs`) and get the update
-     on WhatsApp;
+   - move the SR along on the approver page (`http://localhost:8081/approve`) and get the
+     update on WhatsApp;
    - `status of my requests` (the SR is listed).
 8. **Check:** Neon and the logs show `wa-…` ids, never phone numbers.
 9. **Stop the tunnel when you're done:** `docker compose stop tunnel`. While it runs, anyone with the

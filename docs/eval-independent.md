@@ -37,7 +37,7 @@ treated as frozen.
 
 | Engine | Intent from | Category from | Everything else |
 | --- | --- | --- | --- |
-| `rules` (default) | `signals.py` regexes | embedding router | rules 2–6, extraction |
+| `rules` | `signals.py` regexes | embedding router | rules 2–6, extraction |
 | `jev` (Day 5) | Jev via JevStation | embedding router | same (replayed by `jev_compare.py`) |
 | `rune` (new) | rune, Fireworks System One | rune (10 categories + none) | same; `out_of_scope` escalates |
 
@@ -221,13 +221,20 @@ Runs (2026-12-02; `eval/results/` is gitignored, so these stay on the machine th
 
 All four: 0 retries, 0 extraction failures, 0 rune failures.
 
-## Decision (pending, team)
+## Decision (2026-12-03): rune is the default
 
-`decision_engine` stays `rules` until the team decides. The evidence now favours rune: **95% vs
-61% on a held-out set**, 0% actions answered with an article, and no added end-to-end latency.
-Remaining before switching:
+`decision_engine` defaults to `rune`, on this evidence: **95% vs 61% on a held-out set**, 0%
+actions answered with an article, and no added end-to-end latency. Set `DECISION_ENGINE=rules`
+to go back.
+
+Confirmed live the same day: a final end-to-end run with the default settings passed 46/46. It
+covered all 10 categories (message → confirm → SR → approver → notifications), small talk, KB
+and polite questions, out of scope, slot filling, cancel, status, duplicates, the prod-restart
+approval rule and a manual revert. All 35 decisions were made by rune, with no fallbacks.
+
+Still worth doing, not blocking:
 
 1. Review the labels of both independent sets (and their `ambiguous.jsonl` rows).
-2. Re-run on a sample of real `decision_logs` messages.
-3. Decide what happens when Fireworks is down: today rune falls back to the rule signals per
-   message, which is safe but reverts to the rules' 61% behaviour.
+2. Re-run on a sample of real `decision_logs` messages once there are some.
+3. When Fireworks is down, rune falls back to the rule signals per message: safe, but back to
+   the rules' 61% behaviour. Watch for `rune_unavailable` overrides in `decision_logs`.

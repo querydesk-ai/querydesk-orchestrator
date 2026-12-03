@@ -1,10 +1,13 @@
 # Production override for the single EC2 box (docs/aws-deploy.md). Use it on top
 # of compose.yaml:
 #
-#   docker compose -f compose.yaml -f compose.prod.yaml --profile stand-in up -d --build
+#   docker compose -f compose.yaml -f compose.prod.yaml up -d --build
 #
-# Only Caddy is reachable from outside (80/443). The api, the stand-in and Redis
-# stay on the compose network. Needs Docker Compose >= 2.24 for `!reset`.
+# Only Caddy is reachable from outside (80/443). The api, the ticketing service
+# and Redis stay on the compose network; the ticketing service's approver page
+# is published on the box's loopback only, so reach it through an SSH tunnel:
+#   ssh -L 8081:127.0.0.1:8081 ubuntu@<host>   then open http://localhost:8081/approve
+# Needs Docker Compose >= 2.24 for `!reset` / `!override`.
 
 x-logging: &logging
   driver: json-file
@@ -53,6 +56,12 @@ services:
     logging: *logging
 
   ticketing:
+    ports: !override
+      - "127.0.0.1:8081:8081"
+    mem_limit: 256m
+    logging: *logging
+
+  stand-in:
     ports: !reset []
     mem_limit: 256m
     logging: *logging

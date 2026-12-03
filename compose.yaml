@@ -1,14 +1,17 @@
-# The orchestrator stack: api, notification worker, reconcile beat and a local
-# Redis. Qdrant, Neon and Fireworks stay in the cloud, configured in .env.
+# The QueryDesk stack: api, notification worker, reconcile beat, the ticketing
+# service and a local Redis. Qdrant, Neon and Fireworks stay in the cloud,
+# configured in .env.
 #
-#   docker compose --profile stand-in up --build    # with the stand-in ticketing service
-#   docker compose run --rm api python scripts/migrate.py
+#   docker compose up --build
+#   docker compose run --rm api python scripts/migrate.py                         # orchestrator DB
+#   docker compose run --rm ticketing python scripts/migrate.py --service ticketing   # ticketing DB
 #
-# Once the real ticketing service is reachable, drop the profile and point
-# DOCKER_TICKETING_BASE_URL at it (in .env or the shell). It is a separate
-# name from TICKETING_BASE_URL on purpose: compose also reads .env for these
-# ${...} values, and the TICKETING_BASE_URL there is a host address
-# (127.0.0.1), which means nothing inside a container.
+# The api reaches the ticketing service at DOCKER_TICKETING_BASE_URL (default
+# http://ticketing:8081). It is a separate name from TICKETING_BASE_URL on
+# purpose: compose also reads .env for these ${...} values, and the
+# TICKETING_BASE_URL there is a host address (127.0.0.1), which means nothing
+# inside a container. To use the in-memory stand-in instead:
+#   DOCKER_TICKETING_BASE_URL=http://stand-in:8081 docker compose --profile stand-in up --build
 
 x-app: &app
   build:
@@ -65,10 +68,31 @@ services:
       retries: 10
     restart: unless-stopped
 
-  # The PRD v1.1 stand-in (tests/fakes/fake_ticketing.py), until the real
-  # ticketing service is deployed. Approve SRs in its Swagger UI at
-  # http://localhost:8081/docs; it sends signed status webhooks to the api.
+  # The ticketing service (src/querydesk_ticketing): SRs in its own Postgres
+  # database (TICKETING_POSTGRES_DSN), approvals at http://localhost:8081/approve
+  # (TICKETING_APPROVER_PASSWORD), signed status webhooks to the api.
   ticketing:
+    image: querydesk-orchestrator
+    build:
+      context: .
+      target: runtime
+    command: ["uvicorn", "querydesk_ticketing.main:app", "--host", "0.0.0.0", "--port", "8081"]
+    env_file: .env
+    environment:
+      TICKETING_WEBHOOK_URL: http://api:8000/webhooks/sr-status
+    ports:
+      - "8081:8081"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8081/health', timeout=4)"]
+      interval: 30s
+      timeout: 5s
+      start_period: 15s
+      retries: 3
+    restart: unless-stopped
+
+  # The in-memory stand-in (tests/fakes/fake_ticketing.py): no database, SRs
+  # are lost on restart. Approve in its Swagger UI at http://localhost:8082/docs.
+  stand-in:
     build:
       context: .
       target: stand-in
@@ -78,14 +102,14 @@ services:
     environment:
       STAND_IN_WEBHOOK_URL: http://api:8000/webhooks/sr-status
     ports:
-      - "8081:8081"
+      - "8082:8081"
     restart: unless-stopped
 
   # Local WhatsApp testing only (docs/whatsapp.md): a public HTTPS address for
   # the api, so Twilio can reach it. Anyone with the address can reach the api
   # while this runs; stop it when you're done. Gets only the ngrok settings,
   # never the rest of .env.
-  #   docker compose --profile stand-in --profile tunnel up -d
+  #   docker compose --profile tunnel up -d
   tunnel:
     image: ngrok/ngrok:3-alpine
     profiles: ["tunnel"]

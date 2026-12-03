@@ -7,12 +7,13 @@ its lifecycle.
 
 ## Ownership
 
-QueryDesk is two services, each owned by one team, behind one API contract:
+QueryDesk is two services behind one API contract. Both now live in this repo:
 
 | Repo | What it does | Owner |
 | --- | --- | --- |
-| **querydesk-orchestrator** (this repo) | Chat API, hybrid retrieval and cited answers, category router, decision layer, slot filling, small talk, SR confirmation, chat history, ticketing client, signed-webhook receiver, Celery notifications, decision logs, chat page, WhatsApp chat, Docker stack, eval tooling | Orchestrator team |
-| [querydesk-ticketing](https://github.com/querydesk-ai/querydesk-ticketing) | Spring Boot 3 / Java 21 SR service: status state machine, idempotent creation, webhook outbox with retries, UAT auto-revert | Ticketing team |
+| **querydesk-orchestrator** (this repo, `src/querydesk`) | Chat API, hybrid retrieval and cited answers, category router, decision layer, slot filling, small talk, SR confirmation, chat history, ticketing client, signed-webhook receiver, Celery notifications, decision logs, chat page, WhatsApp chat, Docker stack, eval tooling | Orchestrator team |
+| **ticketing service** (this repo, `src/querydesk_ticketing`) | Python/FastAPI SR service: its own Postgres database, status state machine and history, idempotent creation, approver page, webhook outbox with retries, UAT auto-revert | Orchestrator team |
+| [querydesk-ticketing](https://github.com/querydesk-ai/querydesk-ticketing) | The planned Spring Boot service. Not used: the Python service above implements the same contract | Ticketing team |
 | [querydesk-docs](https://github.com/querydesk-ai/querydesk-docs) | PRD, the OpenAPI contract (`openapi.yaml`), `categories.json`, the eval set | Both teams |
 
 The services share nothing but the contract and `categories.json`. Neither reads the other's
@@ -51,10 +52,11 @@ blind messages written by an LLM that never saw the KB or the rules, the rule en
 it calls almost every polite or long question an action and opens an SR for it. A second
 decision engine, **rune** (Fireworks' System One router), scores **95%** on a held-out set of 123
 such messages, with 0% of actions answered with an article and the same end-to-end latency
-(3.6 s vs 3.7 s p50). It is on trial: `decision_engine` stays `rules` until the team decides
-([docs/eval-independent.md](docs/eval-independent.md)).
+(3.6 s vs 3.7 s p50). **rune is the default since 2026-12-03** (`decision_engine=rune`;
+[docs/eval-independent.md](docs/eval-independent.md)). If a rune call fails, that message is
+decided by the rules, so an outage degrades accuracy but never fails a message.
 
-| Held-out set (123 blind messages) | rules (default) | rune (trial) |
+| Held-out set (123 blind messages) | rules | rune (default) |
 | --- | --- | --- |
 | Routing accuracy | 61% | **95%** |
 | … informational / status / out of scope | 0% / 53% / 68% | 93% / 100% / 96% |
@@ -74,7 +76,7 @@ flowchart LR
     API -->|conversation, history, query cache| R[(Upstash Redis)]
     API -->|embed query, generate answer| FW[Fireworks<br/>qwen3-embedding-8b · minimax-m3]
     API -->|hybrid search, router| Q[(Qdrant Cloud<br/>kb_chunks · categories)]
-    API -->|POST /sr + Idempotency-Key<br/>GET /sr| T[Ticketing service<br/>Spring Boot]
+    API -->|POST /sr + Idempotency-Key<br/>GET /sr| T[Ticketing service<br/>querydesk_ticketing]
     API -->|sr_requests, decision_logs| PG[(Neon Postgres<br/>sr_orchestrator)]
     WA[WhatsApp user] -->|Meta Cloud API<br/>signed POST /webhooks/whatsapp| WWH[WhatsApp receiver]
     WWH -->|enqueue| R
@@ -121,8 +123,8 @@ for prod?" into a standalone question before searching. It is off by default
 WhatsApp messages take the same path: the worker runs the same `handle_message()` as `/chat`,
 under a `wa-` id derived from the number. The number itself never leaves `whatsapp_users`.
 
-The decision layer is an engine behind an interface (`decision_engine`). `rules` is the default.
-`rune` asks Fireworks' rune router for the intent and category in one call. The call starts
+The decision layer is an engine behind an interface (`decision_engine`). `rune`, the default,
+asks Fireworks' rune router for the intent and category in one call. The call starts
 before embedding, so it runs alongside search, and the dense retrieval score still decides whether
 to answer. If rune fails, that message is decided by the rules.
 
@@ -153,15 +155,16 @@ Re-running ingestion is safe: point ids are deterministic, so chunks update in p
 
 ## Run
 
-The SR path needs a ticketing service. Until it is deployed, run the stand-in
-(`tests/fakes/fake_ticketing.py`), which implements contract v1.1:
+The SR path needs the ticketing service (`src/querydesk_ticketing`, contract v1.1). It has its
+own Postgres database: set `TICKETING_POSTGRES_DSN`, `TICKETING_WEBHOOK_URL` and
+`TICKETING_APPROVER_PASSWORD` in `.env` (see `.env.example`), and `WEBHOOK_SECRET` (the
+same value for both services). Then migrate its database once:
 
 ```bash
-export WEBHOOK_SECRET=dev-secret     # the same value in all three processes
+uv run scripts/migrate.py --service ticketing   # once: the ticketing service's tables
 
-# 1. stand-in ticketing service, sending signed status webhooks to the app
-STAND_IN_WEBHOOK_URL=http://127.0.0.1:8000/webhooks/sr-status \
-  uv run uvicorn tests.fakes.fake_ticketing:app --port 8081
+# 1. the ticketing service: SRs, approver page, signed status webhooks to the app
+uv run uvicorn querydesk_ticketing.main:app --port 8081
 
 # 2. the orchestrator: chat page at http://127.0.0.1:8000/
 TICKETING_BASE_URL=http://127.0.0.1:8081 uv run uvicorn querydesk.main:app --reload
@@ -174,8 +177,15 @@ TICKETING_BASE_URL=http://127.0.0.1:8081 uv run celery -A querydesk.worker worke
 TICKETING_BASE_URL=http://127.0.0.1:8081 uv run celery -A querydesk.worker beat -l info
 ```
 
-To play the approver, open the stand-in's Swagger at `http://127.0.0.1:8081/docs` and
-`PATCH /sr/{id}/status`. The notification shows up in the chat page within ~10 s.
+**Approve SRs** at `http://127.0.0.1:8081/approve` (any user name, the
+`TICKETING_APPROVER_PASSWORD`). Approve or reject, start work, resolve or revert, and see
+each SR's history. The requester's notification shows up in the chat page within ~10 s.
+
+The ticketing service records every change in a status history and sends each one through
+a webhook outbox: 5 attempts with backoff (1, 2, 4, 8 s). A change it couldn't deliver is
+caught by the orchestrator's reconcile poll. The in-memory stand-in
+(`tests/fakes/fake_ticketing.py`) is still there for tests and for quick runs without a
+database.
 
 ```bash
 curl -X POST http://127.0.0.1:8000/chat -H "Content-Type: application/json" \
@@ -217,20 +227,22 @@ anyone with the `user_id` can read it), `POST /webhooks/sr-status` (HMAC-signed,
 - `worker`, the notification worker;
 - `beat`, which reconciles every 10 minutes;
 - a local `redis`;
-- with the `stand-in` profile, the stand-in ticketing service on 8081.
+- `ticketing`, the ticketing service on 8081 (approver page at `/approve`);
+- with the `stand-in` profile, the in-memory stand-in on 8082.
 
 Qdrant, Neon and Fireworks stay in the cloud and are read from `.env`. Redis is the local
 container, not Upstash, so the demo doesn't spend the free-tier quota.
 
 ```bash
 cp .env.example .env                                  # then fill it in, as in Setup
-docker compose run --rm api python scripts/migrate.py # once per database
-docker compose --profile stand-in up --build          # chat page at http://localhost:8000/
+docker compose run --rm api python scripts/migrate.py                            # once
+docker compose run --rm ticketing python scripts/migrate.py --service ticketing  # once
+docker compose up --build          # chat page at http://localhost:8000/
 ```
 
-- **Play the approver** in the stand-in's Swagger at `http://localhost:8081/docs`.
-- **The real ticketing service:** once it's reachable, run without the profile and set
-  `DOCKER_TICKETING_BASE_URL` in `.env`.
+- **Approve SRs** at `http://localhost:8081/approve`.
+- **Without a ticketing database:** `DOCKER_TICKETING_BASE_URL=http://stand-in:8081 docker
+  compose --profile stand-in up --build` uses the in-memory stand-in instead.
 - **The BM25 model is baked into the image**, so containers start without downloading it.
 
 The ticketing team's deployment notes are in [docs/docker.md](docs/docker.md): which port to
@@ -253,7 +265,7 @@ number) or Twilio. Each user has a private one-to-one chat with the same answers
 questions as the chat page, and gets SR updates in the same chat. It is off unless the WhatsApp
 variables in `.env.example` are set.
 
-For a local test, `docker compose --profile stand-in --profile tunnel up -d` adds an ngrok tunnel
+For a local test, `docker compose --profile tunnel up -d` adds an ngrok tunnel
 for Meta's webhook. Setup, the Meta account checklist (a permanent token, a card on the account)
 and troubleshooting are in [docs/whatsapp.md](docs/whatsapp.md).
 
@@ -353,9 +365,12 @@ src/querydesk/
     notifications/              # HMAC signing, the idempotent status-change handler
     messaging/                  # WhatsApp: identity, formatting, inbound, Meta and Twilio clients
     state/                      # Redis and Postgres access
-tests/                          # unit/, integration/, fakes/fake_ticketing.py
+src/querydesk_ticketing/        # the ticketing service: API, state machine, Postgres store,
+                                #   outbox + revert worker, approver page (static/approve.html)
+tests/                          # unit/, integration/, fakes/ (stand-in, in-memory ticketing store)
 migrations/                     # plain SQL (001–004), applied in order by scripts/migrate.py
-Dockerfile, compose.yaml        # runtime + stand-in images; api, worker, beat, redis, tunnel
+migrations/ticketing/           # the ticketing service's own database (migrate.py --service ticketing)
+Dockerfile, compose.yaml        # runtime + stand-in images; api, worker, beat, ticketing, redis, tunnel
 compose.prod.yaml, Caddyfile    # AWS single-box overlay: Caddy HTTPS in front of the api
 data/                           # categories.json, decision_rules.json, kb/ (11 articles)
 eval/eval_set.jsonl             # 94 labelled messages

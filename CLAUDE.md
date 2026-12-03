@@ -13,16 +13,20 @@ making design decisions** — it supersedes the older "Phase 0 / Phase 1" framin
 of this repo used. The current task breakdown lives in [docs/task.md](docs/task.md); the next day's
 design is in [docs/plan-day-8.md](docs/plan-day-8.md).
 
-QueryDesk is two services behind one contract:
+QueryDesk is two services behind one contract. Both now live in this repo; the planned
+Spring Boot service is not used (2026-12-02: the user builds it end to end alone):
 
 | Repo | Contents | Owner |
 | --- | --- | --- |
-| `querydesk-orchestrator` | **this repo** — FastAPI, RAG, router, decision layer, Celery, chat page | Orchestrator team |
-| `querydesk-ticketing` | Spring Boot 3 / Java 21 ticketing service, migrations, webhook outbox | Ticketing team |
+| `querydesk-orchestrator` | **this repo**, `src/querydesk` — FastAPI, RAG, router, decision layer, Celery, chat page | Orchestrator team |
+| `querydesk-orchestrator` | **this repo**, `src/querydesk_ticketing` — the ticketing service: SRs in its own Postgres, state machine, approver page, webhook outbox, UAT revert | Orchestrator team |
+| `querydesk-ticketing` | the planned Spring Boot service — not used | Ticketing team |
 | `querydesk-docs` | PRD, OpenAPI contract, `categories.json`, eval set | Both |
 
-**Contract first:** no endpoint or field change without a PR in `querydesk-docs` approved by the
-other person. The orchestrator never reaches into the ticketing service's database — only its API.
+**Contract first:** no endpoint or field change without a change to `openapi.yaml` in
+`querydesk-docs`. The orchestrator never reaches into the ticketing service's database — only its
+API — and `src/querydesk` never imports `querydesk_ticketing` (the reverse may import only
+`core.config`, `services.catalog` and `services.notifications.signing`).
 
 ## Commands
 
@@ -45,27 +49,32 @@ uv run scripts/eval_run.py --set eval/independent/eval_set.jsonl --engine rune  
 uv run scripts/eval_compare.py A.jsonl B.jsonl --out docs/x.md   # paired engine comparison + sign test
 uv run --with psutil scripts/latency_spike.py   # local embedding models vs qwen3 (in-memory Qdrant)
 
-# Stand-in for the ticketing service (contract v1.1), until it is deployed:
-uv run uvicorn tests.fakes.fake_ticketing:app --port 8081
+# The ticketing service (contract v1.1): its own DB (TICKETING_POSTGRES_DSN), approver page at /approve
+uv run scripts/migrate.py --service ticketing   # its migrations/ticketing/*.sql
+uv run uvicorn querydesk_ticketing.main:app --port 8081
+uv run scripts/ticketing_smoke.py               # live check of its SQL (writes smoke-* SRs)
 TICKETING_BASE_URL=http://127.0.0.1:8081 uv run uvicorn querydesk.main:app --reload
+uv run uvicorn tests.fakes.fake_ticketing:app --port 8081   # in-memory stand-in, no DB
 
 uv run uvicorn querydesk.main:app --reload   # chat page at http://127.0.0.1:8000/
 
 # Status notifications (Day 7). WEBHOOK_SECRET must match on both sides. Windows needs --pool=solo.
-STAND_IN_WEBHOOK_URL=http://127.0.0.1:8000/webhooks/sr-status uv run uvicorn tests.fakes.fake_ticketing:app --port 8081
+# The ticketing service posts to TICKETING_WEBHOOK_URL (the stand-in to STAND_IN_WEBHOOK_URL).
 uv run celery -A querydesk.worker worker --pool=solo -l info --without-gossip --without-mingle --without-heartbeat
 uv run celery -A querydesk.worker beat -l info     # reconcile every reconcile_interval_s
 uv run celery -A querydesk.worker call querydesk.reconcile   # one reconcile now
 ```
 
-Docker (`Dockerfile` targets `runtime` and `stand-in`; `compose.yaml` runs api, worker, beat, a
-local Redis, and with `--profile stand-in` the fake ticketing service). Inside compose,
+Docker (`Dockerfile` targets `runtime` and `stand-in`; `compose.yaml` runs api, worker, beat,
+the ticketing service (same runtime image, port 8081) and a local Redis; `--profile stand-in`
+adds the in-memory stand-in on 8082). Inside compose,
 `REDIS_URL` is the local container and `TICKETING_BASE_URL` comes from
 `DOCKER_TICKETING_BASE_URL` (default `http://ticketing:8081`), never `.env`'s host address.
 
 ```bash
-docker compose --profile stand-in up --build
+docker compose up --build
 docker compose run --rm api python scripts/migrate.py
+docker compose run --rm ticketing python scripts/migrate.py --service ticketing
 docker build --target runtime -t querydesk-orchestrator .   # CI builds both targets
 ```
 
@@ -163,9 +172,10 @@ Everything after SR creation is async (webhook → Redis → Celery).
   model copies sentences from it into fields. First-message extraction is not grounded: a
   categorical reading like `change_type: "firewall change"` is fair there, and the eval measures it),
   `rules.py` (rule 6 from `data/decision_rules.json`, tighten-only, validated against the catalog),
-  `engine.py` (`DecisionEngine` interface + `RuleEngine`, chosen by `decision_engine`; `RuneEngine`
-  is on trial: rune, Fireworks System One via `fireworks.systemone()`, decides intent + category,
-  `rune.py` builds the questions; it is not the default, see `docs/eval-independent.md`).
+  `engine.py` (`DecisionEngine` interface, chosen by `decision_engine`: `RuneEngine`, the default
+  since 2026-12-03 — rune, Fireworks System One via `fireworks.systemone()`, decides intent +
+  category, `rune.py` builds the questions, and a failed call falls back to the rules for that
+  message — or `RuleEngine`; see `docs/eval-independent.md`).
 - `services/notifications/`: `signing.py` (HMAC-SHA256 hex of the raw body in `X-Signature`;
   empty `WEBHOOK_SECRET` rejects all) and `notify.py` — `handle_status_change()` is the **only**
   write path for a status notification, used by both the webhook task and `reconcile()`. It is
@@ -194,6 +204,19 @@ Everything after SR creation is async (webhook → Redis → Celery).
   ticketing service, logs or `decision_logs`**; only `whatsapp_users` holds it. Status updates
   reach WhatsApp from `handle_status_change()` after a *new* notification is written, so the
   existing dedupe also prevents double messages.
+- **The ticketing service** (`src/querydesk_ticketing`) implements contract v1.1 for real.
+  `states.py` is the state machine and the webhook body (pure; every store uses it);
+  `store.py` is the `Store` interface and `PgStore`, the only code that touches its database:
+  each status change writes the SR, one `sr_status_history` row and one `webhook_outbox` row in
+  one transaction (`SELECT … FOR UPDATE`, so racing approvers get one winner and 409s).
+  `worker.py` runs in the service's own process (started by the app lifespan): the UAT revert
+  scheduler (any SR with `metadata.extend_until_at` gets `revert_at`, so no category id is
+  named) and outbox delivery (leased rows, signed with `signing.sign`, 5 attempts, backoff
+  1/2/4/8 s; after that reconcile catches it). `main.py`: the contract's endpoints (validation
+  errors are 400 `{"message"}`, not FastAPI's 422), and `PATCH` plus `/approve` behind HTTP
+  Basic with `ticketing_approver_password` (empty disables approving). POST/GET `/sr` have no
+  auth by contract, so the service stays on a private network (prod: loopback only). Tests use
+  `tests/fakes/memory_ticketing_store.py`; the SQL is proven live by `scripts/ticketing_smoke.py`.
 - Use the **async** Qdrant client (`AsyncQdrantClient`). The `/chat` path is async and the sync client
   would block the event loop. `fastembed` is sync and CPU-bound, so call it through
   `anyio.to_thread.run_sync` from async code.
@@ -244,19 +267,21 @@ Rule 6 also applies to fields collected over several turns (`complete_sr()`).
 
 **An action request must never be answered with an article** — the PRD's most important failure.
 Retrieval scores can't prevent it (eval: 86% of action requests clear `confidence_high`), so rules
-2–3 require `signals.classify()` to say *not an action*. Any change to `signals.py` must keep
+2–3 require the intent to say *not an action* (rune's verdict, or `signals.classify()` with the
+rules and on rune's fallback). Any change to `signals.py` must keep
 `tests/unit/test_signals.py` green and be re-measured with the eval (target ≤ 5%).
 
 The decision layer ships as a **rule engine behind an interface**. Jev was measured against it on
 Day 5 (`docs/jev-notes.md`): rules 97% vs Jev 91% routing accuracy, and Jev takes 3.5–7 s per call
-through JevStation, so **the rule engine is the default and Jev is not on the `/chat` path**.
+through JevStation, so **Jev is not on the `/chat` path**. (On blind messages the rules score 61%
+and rune 95%, so rune replaced the rules as the default on 2026-12-03.)
 `TYPESAFE_API_KEY` is a JevStation key; every evaluation spends a limited credit, so never call Jev
 from tests (mock it with respx) and run `scripts/jev_compare.py` with a `--budget`. Its cache under
 `eval/results/jev_cache/` makes re-runs free.
 
-The contract is `openapi.yaml` in `querydesk-docs` (v1.1; querydesk-docs PR #1). Until the
-ticketing service is deployed, `tests/fakes/fake_ticketing.py` implements it for tests and
-manual runs: idempotency key, 400 on an unknown category, the paginated `GET /sr` envelope (which
+The contract is `openapi.yaml` in `querydesk-docs` (v1.1). `src/querydesk_ticketing` implements
+it; `tests/fakes/fake_ticketing.py` is a lighter in-memory version for the orchestrator's tests
+and quick manual runs: idempotency key, 400 on an unknown category, the paginated `GET /sr` envelope (which
 `client._list()` reads page by page and also accepts as a plain list), and integer `sr_id`s in
 webhooks (`SRStatusEvent` coerces them to strings).
 
@@ -270,6 +295,10 @@ Each service owns its own Neon Postgres database; they share nothing but the API
   `003_decision_logs.sql`), `whatsapp_users` (`004_whatsapp_users.sql`). Schema changes are plain SQL files in `migrations/`,
   applied in name order by `scripts/migrate.py` and tracked in `schema_migrations` — never edit an
   applied one. Only `services/state/postgres_store.py` connects from app code.
+- **Postgres** (`sr_ticketing`, the ticketing service's own, `TICKETING_POSTGRES_DSN`):
+  `service_requests` (ids from 1001, never reused), `sr_status_history`, `webhook_outbox`
+  (`migrations/ticketing/`, `scripts/migrate.py --service ticketing`). Only
+  `querydesk_ticketing/store.py` connects to it.
 - **Redis**: reached over `REDIS_URL` (`rediss://`, the native protocol to Upstash, never its REST
   API), only through `services/state/redis_store.py`. Holds the query-embedding cache
   (`qemb:*`), `conversation:{user_id}` slot-filling state (`conversation_ttl_s`, 30 minutes;

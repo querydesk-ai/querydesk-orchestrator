@@ -8,7 +8,22 @@ teams.
 
 Status: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocked
 
-## Where we are — 2026-10-17
+## Where we are — 2026-12-02
+
+- **Solo end to end.** The ticketing team's Spring Boot service is no longer waited on: this repo
+  now has its own ticketing service, `src/querydesk_ticketing` (contract v1.1, its own Neon
+  database `sr_ticketing`, approver page, webhook outbox, UAT revert). Verified live: chat → SR →
+  approve on `/approve` → signed webhook → notification (16/16 checks), retries then reconcile
+  after an orchestrator outage, SRs kept across a restart; `scripts/ticketing_smoke.py` 24/24.
+  Every **T** item below is covered by it except Nginx (Caddy is used) and the Postman
+  collection (the approver page replaces it).
+- **Decision engine: rune is the default** (2026-12-03; held-out 95% vs rules 61%,
+  `docs/eval-independent.md`).
+- **Final end-to-end run, 2026-12-03: 46/46 passed** with the default settings: all 10
+  categories through confirm → SR → approver → notifications, plus every non-SR path.
+- **Open before v1.0:** the AWS redeploy (`docs/aws-deploy.md`). The WhatsApp log leaks are fixed (`7e04e88`).
+
+## Where we were — 2026-10-17
 
 - **Orchestrator lane: Days 1–8 done and merged (PRs #1–#14), plus the embedding trial.**
   Latest eval (94 rows, 2026-10-17): **routing accuracy 96%** (target ≥ 90%), **action requests
@@ -406,7 +421,7 @@ Detail in [plan-day-8.md](plan-day-8.md).
   health check was AVAILABLE, but delivery still failed with 131031 (account locked): Meta has to
   lift it (review or business verification). Setup and troubleshooting in
   [whatsapp.md](whatsapp.md).*
-- [ ] **O** Keep phone numbers and secrets out of WhatsApp logs: hash the `wamid` in the delivery
+- [x] **O** Keep phone numbers and secrets out of WhatsApp logs: hash the `wamid` in the delivery
   warning (it is base64 of the recipient's number), and drop the query string from the access log
   for `/webhooks/whatsapp` (it carries `META_VERIFY_TOKEN`). Add a test for each, then rotate the
   verify token.

@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QueryDesk approvals</title>
+<style>
+  :root { color-scheme: light dark; --fg: #1d1d1f; --muted: #6e6e73; --line: #d9d9de; --bg: #fff;
+          --card: #f6f6f8; --accent: #2457d6; --ok: #1a7f37; --bad: #b42318; }
+  @media (prefers-color-scheme: dark) {
+    :root { --fg: #ececf1; --muted: #a1a1aa; --line: #3a3a40; --bg: #18181b; --card: #222226;
+            --accent: #7aa2ff; --ok: #4ac26b; --bad: #ff6b5e; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+         color: var(--fg); background: var(--bg); }
+  header { display: flex; gap: 12px; align-items: center; justify-content: space-between;
+           padding: 16px 20px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  h1 { font-size: 18px; margin: 0; }
+  main { max-width: 900px; margin: 0 auto; padding: 16px 20px 40px; }
+  .controls { display: flex; gap: 8px; align-items: center; }
+  button, select, input { font: inherit; color: inherit; }
+  button { border: 1px solid var(--line); background: var(--card); border-radius: 8px;
+           padding: 6px 12px; cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.danger { color: var(--bad); }
+  button:disabled { opacity: .5; cursor: default; }
+  select, input { border: 1px solid var(--line); background: var(--bg); border-radius: 8px;
+                  padding: 6px 10px; }
+  .sr { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin: 12px 0;
+        background: var(--card); }
+  .top { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .id { font-weight: 600; }
+  .status { font-size: 12px; font-weight: 600; letter-spacing: .02em; padding: 2px 8px;
+            border-radius: 999px; border: 1px solid var(--line); }
+  .meta { color: var(--muted); font-size: 13px; }
+  .desc { margin: 8px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: 2px 12px; margin: 8px 0;
+       font-size: 13px; }
+  dt { color: var(--muted); }
+  dd { margin: 0; overflow-wrap: anywhere; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+  .actions input { flex: 1 1 220px; }
+  .history { font-size: 13px; color: var(--muted); margin-top: 8px; }
+  .msg { min-height: 1.4em; font-size: 13px; }
+  .msg.error { color: var(--bad); }
+  .msg.ok { color: var(--ok); }
+  .empty { color: var(--muted); text-align: center; padding: 40px 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>QueryDesk approvals</h1>
+  <div class="controls">
+    <label for="scope" class="meta">Show</label>
+    <select id="scope">
+      <option value="open">Open SRs</option>
+      <option value="all">All SRs (latest 200)</option>
+    </select>
+    <button id="refresh" type="button">Refresh</button>
+  </div>
+</header>
+<main>
+  <p id="banner" class="msg" role="status"></p>
+  <div id="list"></div>
+</main>
+<template id="sr-template">
+  <article class="sr">
+    <div class="top">
+      <div><span class="id"></span> · <span class="category"></span></div>
+      <span class="status"></span>
+    </div>
+    <div class="meta"></div>
+    <p class="desc"></p>
+    <dl></dl>
+    <div class="actions">
+      <input type="text" placeholder="Note (required to revert)" aria-label="Note">
+    </div>
+    <p class="msg" role="status"></p>
+    <details class="history"><summary>History</summary><ol></ol></details>
+  </article>
+</template>
+<script>
+  // Every value from an SR is user text: it is only ever set with textContent.
+  const LABELS = { APPROVED: "Approve", REJECTED: "Reject", IN_PROGRESS: "Start work",
+                   RESOLVED: "Resolve", REVERTED: "Revert" };
+  const list = document.getElementById("list");
+  const banner = document.getElementById("banner");
+  const scope = document.getElementById("scope");
+
+  function when(iso) { return iso ? new Date(iso).toLocaleString() : "—"; }
+
+  function setMsg(el, text, kind) {
+    el.textContent = text;
+    el.className = "msg" + (kind ? " " + kind : "");
+  }
+
+  async function api(path, options) {
+    const resp = await fetch(path, { credentials: "same-origin", ...options });
+    const body = await resp.json().catch(() => ({}));
+    if (!resp.ok) throw new Error(body.message || ("HTTP " + resp.status));
+    return body;
+  }
+
+  async function loadHistory(sr, ol) {
+    ol.replaceChildren();
+    for (const h of await api(`/approve/srs/${sr.id}/history`)) {
+      const li = document.createElement("li");
+      const by = h.changed_by ? ` by ${h.changed_by}` : "";
+      const note = h.note ? ` — ${h.note}` : "";
+      li.textContent = `${when(h.changed_at)}: ${h.from_status || "new"} → ${h.to_status}${by}${note}`;
+      ol.append(li);
+    }
+  }
+
+  function render(sr) {
+    const node = document.getElementById("sr-template").content.cloneNode(true);
+    const card = node.querySelector(".sr");
+    card.querySelector(".id").textContent = `SR ${sr.id}`;
+    card.querySelector(".category").textContent = sr.category_name;
+    card.querySelector(".status").textContent = sr.status;
+    card.querySelector(".meta").textContent =
+      `${sr.user_id} · raised ${when(sr.created_at)} · updated ${when(sr.updated_at)}` +
+      (sr.requires_approval ? " · needs approval" : "") +
+      (sr.revert_at ? ` · reverts ${when(sr.revert_at)}` : "");
+    card.querySelector(".desc").textContent = sr.description;
+    const dl = card.querySelector("dl");
+    for (const [k, v] of Object.entries(sr.metadata)) {
+      const dt = document.createElement("dt"); dt.textContent = k;
+      const dd = document.createElement("dd"); dd.textContent = v;
+      dl.append(dt, dd);
+    }
+    const actions = card.querySelector(".actions");
+    const note = actions.querySelector("input");
+    const msg = card.querySelector(".msg");
+    if (!sr.next.length) note.remove();
+    for (const target of sr.next) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = LABELS[target] || target;
+      if (target === "APPROVED" || target === "IN_PROGRESS" || target === "RESOLVED") b.className = "primary";
+      if (target === "REJECTED" || target === "REVERTED") b.className = "danger";
+      b.addEventListener("click", async () => {
+        actions.querySelectorAll("button").forEach((x) => (x.disabled = true));
+        setMsg(msg, "Saving…");
+        try {
+          await api(`/sr/${sr.id}/status`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ status: target, note: note.value.trim() || null }),
+          });
+          setMsg(banner, `SR ${sr.id} is now ${target}. The requester is notified.`, "ok");
+          await load();
+        } catch (e) {
+          setMsg(msg, e.message, "error");
+          actions.querySelectorAll("button").forEach((x) => (x.disabled = false));
+        }
+      });
+      actions.append(b);
+    }
+    const details = card.querySelector("details");
+    details.addEventListener("toggle", () => {
+      if (details.open) loadHistory(sr, details.querySelector("ol")).catch((e) => setMsg(msg, e.message, "error"));
+    });
+    return node;
+  }
+
+  async function load() {
+    try {
+      const data = await api(`/approve/srs?scope=${encodeURIComponent(scope.value)}`);
+      list.replaceChildren(...data.items.map(render));
+      if (!data.items.length) {
+        const p = document.createElement("p");
+        p.className = "empty";
+        p.textContent = scope.value === "open" ? "No open SRs." : "No SRs yet.";
+        list.append(p);
+      }
+    } catch (e) {
+      setMsg(banner, e.message, "error");
+    }
+  }
+
+  document.getElementById("refresh").addEventListener("click", () => { setMsg(banner, ""); load(); });
+  scope.addEventListener("change", load);
+  load();
+  setInterval(load, 15000);
+</script>
+</body>
+</html>

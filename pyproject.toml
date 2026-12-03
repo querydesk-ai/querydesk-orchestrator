@@ -44,6 +44,8 @@ where = ["src"]
 # The Day 8 chat page ships inside the package.
 [tool.setuptools.package-data]
 querydesk = ["static/*"]
+# The ticketing service's approver page.
+querydesk_ticketing = ["static/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
