@@ -145,9 +145,12 @@ class Settings(BaseSettings):
     router_tie_break_enabled: bool = False
 
     # --- Decision layer (PRD Day 4) --------------------------------------
-    # Which DecisionEngine runs: "rules" (default) or "rune" (Fireworks' rune
-    # router decides intent + category; on trial, docs/eval-independent.md).
-    decision_engine: str = "rules"
+    # Which DecisionEngine runs: "rune" (default since 2026-12-03: Fireworks'
+    # rune router decides intent + category) or "rules" (signals.py + the
+    # embedding router). On a 123-message held-out set rune scored 95% vs 61%
+    # with 0% actions answered with an article and the same end-to-end latency
+    # (docs/eval-independent.md). If rune fails, that message uses the rules.
+    decision_engine: str = "rune"
 
     # --- rune (Fireworks System One router) -------------------------------
     # Served only on /v1/systemone; ~1.7-3 s per call when probed 2026-12-02.
@@ -159,11 +162,30 @@ class Settings(BaseSettings):
     # 20261202-112127): the highest value keeping 98% of correct action routes.
     rune_min_category_prob: float = 0.86
 
-    # --- Ticketing service -------------------------------------------------
-    # The Spring Boot ticketing service. Until it is deployed, run the stand-in:
-    # uv run uvicorn tests.fakes.fake_ticketing:app --port 8081
+    # --- Ticketing service: how the orchestrator reaches it ------------------
+    # The ticketing service (src/querydesk_ticketing, contract v1.1):
+    # uv run uvicorn querydesk_ticketing.main:app --port 8081
     ticketing_base_url: str = ""
     ticketing_timeout_s: float = 10.0
+
+    # --- Ticketing service: the service's own settings ------------------------
+    # Read only by src/querydesk_ticketing. It has its own Postgres database
+    # (never the orchestrator's POSTGRES_DSN), applied with
+    # `scripts/migrate.py --service ticketing`.
+    ticketing_postgres_dsn: str = ""
+    ticketing_postgres_pool_max: int = 5
+    # Where it posts signed status webhooks: the orchestrator's
+    # /webhooks/sr-status. Empty keeps changes in the outbox until it is set.
+    ticketing_webhook_url: str = ""
+    # Contract v1.1: up to 5 attempts per webhook, backing off 1, 2, 4, 8 s;
+    # after that the orchestrator's reconcile poll picks the change up.
+    ticketing_webhook_max_attempts: int = 5
+    ticketing_webhook_timeout_s: float = 5.0
+    # How often the outbox and the UAT revert scheduler run.
+    ticketing_worker_interval_s: float = 2.0
+    # HTTP Basic password for the approver page (/approve) and for status
+    # changes. Empty disables both: nobody can approve an SR.
+    ticketing_approver_password: str = ""
 
     # --- Status notifications (PRD F9, Day 7) -------------------------------
     # Shared with the ticketing service: it signs every status webhook with

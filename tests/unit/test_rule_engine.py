@@ -5,7 +5,7 @@ a stub and the router result is built by hand.
 
 import pytest
 
-from querydesk.core.config import settings
+from querydesk.core.config import Settings, settings
 from querydesk.models.schemas import Decision, ResolutionType
 from querydesk.services.decision.engine import DecisionInput, RuleEngine, get_engine
 from querydesk.services.decision.extraction import Extraction
@@ -354,8 +354,11 @@ def test_bad_rules_fail_at_load(raw):
         parse_rules(raw)
 
 
-def test_get_engine_defaults_to_rules():
-    assert get_engine().name == "rules"
+def test_get_engine_defaults_to_rune_and_rules_stays_selectable():
+    # rune became the default on 2026-12-03 (docs/eval-independent.md).
+    assert Settings.model_fields["decision_engine"].default == "rune"
+    assert get_engine("rune").name == "rune"
+    assert get_engine("rules").name == "rules"
 
 
 def test_unknown_engine_is_rejected(monkeypatch):
