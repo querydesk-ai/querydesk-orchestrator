@@ -30,7 +30,8 @@ from tests.fakes.memory_ticketing_store import FAR_FUTURE, MemoryStore
 BASE = "http://ticketing.test"
 PASSWORD = "approver-secret"
 AUTH = ("approver1", PASSWORD)
-KEY = "0123456789abcdef0123456789abcdef"
+# A made-up idempotency key (32 hex characters), built so it never looks like a secret.
+KEY = "f" * 32
 RESTART = {
     "user_id": "u1",
     "category_id": "it_application_restart",
